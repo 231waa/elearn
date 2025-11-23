@@ -238,6 +238,38 @@ export class CoursesService {
     },
   ];
 
+  constructor() {
+    this.courses = this.loadCoursesFromStorage();
+  }
+
+  private loadCoursesFromStorage(): Course[] {
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY_COURSES);
+      if (stored) {
+        const courses = JSON.parse(stored) as Course[];
+        courses.forEach((course) => {
+          course.createdAt = new Date(course.createdAt);
+          course.updatedAt = new Date(course.updatedAt);
+          if (!course.quizIds) {
+            course.quizIds = [];
+          }
+        });
+        return courses;
+      }
+    } catch (error) {
+      console.error("Error loading courses from storage:", error);
+    }
+    return this.courses;
+  }
+
+  private saveCoursesToStorage(): void {
+    try {
+      localStorage.setItem(this.STORAGE_KEY_COURSES, JSON.stringify(this.courses));
+    } catch (error) {
+      console.error("Error saving courses to storage:", error);
+    }
+  }
+
   getCourses(): Observable<Course[]> {
     return of(this.courses);
   }
