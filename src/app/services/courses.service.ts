@@ -425,26 +425,7 @@ export class CoursesService {
     totalEnrollments: number;
     averageRating: number;
   }> {
-    const totalCourses = this.courses.length;
-    const publishedCourses = this.courses.filter((c) => c.isPublished).length;
-    const unpublishedCourses = totalCourses - publishedCourses;
-    const totalEnrollments = this.courses.reduce(
-      (sum, c) => sum + (c.enrollmentCount || 0),
-      0,
-    );
-    const averageRating =
-      this.courses.length > 0
-        ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) /
-          this.courses.length
-        : 0;
-
-    return of({
-      totalCourses,
-      publishedCourses,
-      unpublishedCourses,
-      totalEnrollments,
-      averageRating,
-    });
+    return this.statsSubject.asObservable();
   }
 
   addQuizToCourse(courseId: string, quizId: string): Observable<boolean> {
