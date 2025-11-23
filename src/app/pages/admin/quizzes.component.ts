@@ -517,8 +517,12 @@ export class AdminQuizzesComponent implements OnInit {
       }
     }
 
-    if (this.selectedCourse) {
-      results = results.filter((quiz) => quiz.courseId === this.selectedCourse);
+    if (this.selectedCourse !== "") {
+      if (this.selectedCourse === "") {
+        results = results.filter((quiz) => !quiz.courseId);
+      } else {
+        results = results.filter((quiz) => quiz.courseId === this.selectedCourse);
+      }
     }
 
     this.filteredQuizzes = results;
