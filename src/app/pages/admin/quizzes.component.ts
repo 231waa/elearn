@@ -104,7 +104,7 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
               >
                 <option value="">All Courses</option>
-                <option value="">Unassigned</option>
+                <option value="unassigned">Unassigned</option>
                 <option *ngFor="let course of courses" [value]="course.id">
                   {{ course.title }}
                 </option>
@@ -517,8 +517,8 @@ export class AdminQuizzesComponent implements OnInit {
       }
     }
 
-    if (this.selectedCourse !== "") {
-      if (this.selectedCourse === "") {
+    if (this.selectedCourse) {
+      if (this.selectedCourse === "unassigned") {
         results = results.filter((quiz) => !quiz.courseId);
       } else {
         results = results.filter((quiz) => quiz.courseId === this.selectedCourse);
