@@ -309,27 +309,32 @@ export class EnrollmentService {
     completed: number;
     totalProgress: number;
   }> {
-    const userEnrollments = this.enrollments.filter((e) => e.userId === userId);
-    const totalEnrolled = userEnrollments.length;
-    const inProgress = userEnrollments.filter(
-      (e) => e.status === "active",
-    ).length;
-    const completed = userEnrollments.filter(
-      (e) => e.status === "completed",
-    ).length;
-    const totalProgress =
-      totalEnrolled > 0
-        ? Math.round(
-            userEnrollments.reduce((sum, e) => sum + e.progress, 0) /
-              totalEnrolled,
-          )
-        : 0;
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments.filter(
+        (e) => e.userId === userId,
+      );
+      const totalEnrolled = userEnrollments.length;
+      const inProgress = userEnrollments.filter(
+        (e) => e.status === "active",
+      ).length;
+      const completed = userEnrollments.filter(
+        (e) => e.status === "completed",
+      ).length;
+      const totalProgress =
+        totalEnrolled > 0
+          ? Math.round(
+              userEnrollments.reduce((sum, e) => sum + e.progress, 0) /
+                totalEnrolled,
+            )
+          : 0;
 
-    return of({
-      totalEnrolled,
-      inProgress,
-      completed,
-      totalProgress,
+      observer.next({
+        totalEnrolled,
+        inProgress,
+        completed,
+        totalProgress,
+      });
+      observer.complete();
     });
   }
 
@@ -337,35 +342,41 @@ export class EnrollmentService {
     userId: string,
     limit: number = 5,
   ): Observable<Enrollment[]> {
-    const userEnrollments = this.enrollments
-      .filter((e) => e.userId === userId && e.status === "active")
-      .sort((a, b) => {
-        const aLastAccessed =
-          a.lessonProgress.length > 0
-            ? Math.max(
-                ...a.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
-              )
-            : 0;
-        const bLastAccessed =
-          b.lessonProgress.length > 0
-            ? Math.max(
-                ...b.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
-              )
-            : 0;
-        return bLastAccessed - aLastAccessed;
-      })
-      .slice(0, limit);
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments
+        .filter((e) => e.userId === userId && e.status === "active")
+        .sort((a, b) => {
+          const aLastAccessed =
+            a.lessonProgress.length > 0
+              ? Math.max(
+                  ...a.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
+                )
+              : 0;
+          const bLastAccessed =
+            b.lessonProgress.length > 0
+              ? Math.max(
+                  ...b.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
+                )
+              : 0;
+          return bLastAccessed - aLastAccessed;
+        })
+        .slice(0, limit);
 
-    return of(userEnrollments);
+      observer.next(userEnrollments);
+      observer.complete();
+    });
   }
 
   isUserEnrolledInCourse(
     userId: string,
     courseId: string,
   ): Observable<boolean> {
-    const isEnrolled = this.enrollments.some(
-      (e) => e.userId === userId && e.courseId === courseId,
-    );
-    return of(isEnrolled);
+    return new Observable((observer) => {
+      const isEnrolled = this.enrollments.some(
+        (e) => e.userId === userId && e.courseId === courseId,
+      );
+      observer.next(isEnrolled);
+      observer.complete();
+    });
   }
 }
