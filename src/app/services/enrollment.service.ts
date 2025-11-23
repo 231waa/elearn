@@ -379,4 +379,24 @@ export class EnrollmentService {
       observer.complete();
     });
   }
+
+  completeEnrollmentForCourse(
+    userId: string,
+    courseId: string,
+  ): Observable<Enrollment | undefined> {
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find(
+        (e) => e.userId === userId && e.courseId === courseId,
+      );
+      if (enrollment) {
+        enrollment.progress = 100;
+        enrollment.status = "completed";
+        enrollment.completedAt = new Date();
+        this.enrollmentsSubject.next([...this.enrollments]);
+        this.updateEnrollmentStats(userId);
+      }
+      observer.next(enrollment);
+      observer.complete();
+    });
+  }
 }
