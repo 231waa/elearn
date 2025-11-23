@@ -2,6 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router, ActivatedRoute, RouterModule } from "@angular/router";
 import { QuizResult } from "../../models";
+import { CompletionService } from "../../services/completion.service";
+import { AuthService } from "../../services/auth.service";
 
 @Component({
   selector: "app-quiz-results",
