@@ -11,7 +11,7 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
 @Component({
   selector: "app-admin-courses",
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, CourseFormModalComponent],
+  imports: [CommonModule, RouterModule, FormsModule, CourseFormModalComponent, CourseQuizzesModalComponent],
   template: `
     <div class="min-h-screen bg-gray-50">
       <!-- Header -->
