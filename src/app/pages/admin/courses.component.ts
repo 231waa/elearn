@@ -270,7 +270,7 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
 
                   <!-- Category -->
                   <td class="px-6 py-4 text-sm text-gray-600">
-                    {{ course.category.name || "N/A" }}
+                    {{ course.category?.name || "N/A" }}
                   </td>
 
                   <!-- Difficulty -->
@@ -460,7 +460,7 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                     <div>
                       <p class="text-gray-600 text-xs font-medium">Category</p>
                       <p class="text-gray-900 text-sm font-semibold mt-1">
-                        {{ course.category.name || "N/A" }}
+                        {{ course.category?.name || "N/A" }}
                       </p>
                     </div>
                     <div>
