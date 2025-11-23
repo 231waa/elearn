@@ -375,6 +375,11 @@ export class CoursesService {
     };
     this.courses.push(newCourse);
     this.saveCoursesToStorage();
+
+    // Emit updated courses to all subscribers
+    this.coursesSubject.next([...this.courses]);
+    this.updateStatsSubject();
+
     return of(newCourse);
   }
 
