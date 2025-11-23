@@ -500,6 +500,13 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
                   <!-- Actions -->
                   <div class="flex flex-wrap gap-2">
                     <button
+                      (click)="manageQuizzes(course)"
+                      class="px-4 py-2 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded font-medium transition-colors text-sm"
+                      title="Manage quizzes for this course"
+                    >
+                      ❓ Quizzes
+                    </button>
+                    <button
                       (click)="editCourse(course)"
                       class="px-4 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded font-medium transition-colors text-sm"
                       title="Edit course"
