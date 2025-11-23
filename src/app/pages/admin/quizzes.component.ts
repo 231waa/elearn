@@ -78,7 +78,7 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters -->
         <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <!-- Search -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
@@ -91,6 +91,24 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                 placeholder="Quiz title..."
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
               />
+            </div>
+
+            <!-- Course Filter -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Course
+              </label>
+              <select
+                [(ngModel)]="selectedCourse"
+                (ngModelChange)="applyFilters()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              >
+                <option value="">All Courses</option>
+                <option value="">Unassigned</option>
+                <option *ngFor="let course of courses" [value]="course.id">
+                  {{ course.title }}
+                </option>
+              </select>
             </div>
 
             <!-- Status Filter -->
