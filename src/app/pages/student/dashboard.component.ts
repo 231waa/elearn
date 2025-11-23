@@ -4,6 +4,8 @@ import { RouterModule } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
 import { CoursesService } from "../../services/courses.service";
 import { EnrollmentService } from "../../services/enrollment.service";
+import { NotificationService, Notification } from "../../services/notification.service";
+import { BadgeService, Badge } from "../../services/badge.service";
 import { Enrollment, Course } from "../../models";
 
 @Component({
