@@ -50,10 +50,7 @@ export class CoursesService {
       category: this.categories[0],
       difficulty: "advanced",
       tags: ["Angular", "TypeScript", "Web", "Frontend"],
-      requirements: [
-        "Basic JavaScript knowledge",
-        "HTML/CSS understanding",
-      ],
+      requirements: ["Basic JavaScript knowledge", "HTML/CSS understanding"],
       isPublished: true,
       createdAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
@@ -201,10 +198,7 @@ export class CoursesService {
       category: this.categories[3],
       difficulty: "advanced",
       tags: ["AWS", "Cloud", "DevOps", "Architecture"],
-      requirements: [
-        "Cloud computing basics",
-        "IT infrastructure knowledge",
-      ],
+      requirements: ["Cloud computing basics", "IT infrastructure knowledge"],
       isPublished: true,
       createdAt: new Date(Date.now() - 65 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000),
@@ -246,9 +240,7 @@ export class CoursesService {
       (course) =>
         course.title.toLowerCase().includes(lowercaseQuery) ||
         course.description.toLowerCase().includes(lowercaseQuery) ||
-        course.tags.some((tag) =>
-          tag.toLowerCase().includes(lowercaseQuery),
-        ),
+        course.tags.some((tag) => tag.toLowerCase().includes(lowercaseQuery)),
     );
     return of(results);
   }
@@ -262,7 +254,9 @@ export class CoursesService {
   getCoursesByDifficulty(
     difficulty: "beginner" | "intermediate" | "advanced",
   ): Observable<Course[]> {
-    return of(this.courses.filter((course) => course.difficulty === difficulty));
+    return of(
+      this.courses.filter((course) => course.difficulty === difficulty),
+    );
   }
 
   getCategories(): Observable<Category[]> {
@@ -285,7 +279,9 @@ export class CoursesService {
     );
   }
 
-  addCourse(course: Omit<Course, "id" | "createdAt" | "updatedAt">): Observable<Course> {
+  addCourse(
+    course: Omit<Course, "id" | "createdAt" | "updatedAt">,
+  ): Observable<Course> {
     const newCourse: Course = {
       ...course,
       id: Date.now().toString(),
@@ -296,7 +292,10 @@ export class CoursesService {
     return of(newCourse);
   }
 
-  updateCourse(id: string, updates: Partial<Course>): Observable<Course | undefined> {
+  updateCourse(
+    id: string,
+    updates: Partial<Course>,
+  ): Observable<Course | undefined> {
     const courseIndex = this.courses.findIndex((course) => course.id === id);
     if (courseIndex > -1) {
       this.courses[courseIndex] = {
@@ -325,10 +324,14 @@ export class CoursesService {
     const totalCourses = this.courses.length;
     const publishedCourses = this.courses.filter((c) => c.isPublished).length;
     const unpublishedCourses = totalCourses - publishedCourses;
-    const totalEnrollments = this.courses.reduce((sum, c) => sum + (c.enrollmentCount || 0), 0);
+    const totalEnrollments = this.courses.reduce(
+      (sum, c) => sum + (c.enrollmentCount || 0),
+      0,
+    );
     const averageRating =
       this.courses.length > 0
-        ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) / this.courses.length
+        ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) /
+          this.courses.length
         : 0;
 
     return of({

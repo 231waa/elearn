@@ -135,7 +135,8 @@ export class QuizService {
               { id: "o15", text: "Styling components", isCorrect: false },
               { id: "o16", text: "Routing between pages", isCorrect: false },
             ],
-            explanation: "useState is used to add state to functional components.",
+            explanation:
+              "useState is used to add state to functional components.",
             difficulty: "easy",
             points: 1,
             order: 1,
@@ -162,11 +163,16 @@ export class QuizService {
             question: "What is Swift?",
             options: [
               { id: "o17", text: "A video player", isCorrect: false },
-              { id: "o18", text: "Apple's programming language", isCorrect: true },
+              {
+                id: "o18",
+                text: "Apple's programming language",
+                isCorrect: true,
+              },
               { id: "o19", text: "A web framework", isCorrect: false },
               { id: "o20", text: "A database system", isCorrect: false },
             ],
-            explanation: "Swift is Apple's programming language for iOS development.",
+            explanation:
+              "Swift is Apple's programming language for iOS development.",
             difficulty: "easy",
             points: 1,
             order: 1,
@@ -193,11 +199,16 @@ export class QuizService {
             question: "What is Docker used for?",
             options: [
               { id: "o21", text: "Web browsing", isCorrect: false },
-              { id: "o22", text: "Containerizing applications", isCorrect: true },
+              {
+                id: "o22",
+                text: "Containerizing applications",
+                isCorrect: true,
+              },
               { id: "o23", text: "Database management", isCorrect: false },
               { id: "o24", text: "Image editing", isCorrect: false },
             ],
-            explanation: "Docker is used for containerizing and deploying applications.",
+            explanation:
+              "Docker is used for containerizing and deploying applications.",
             difficulty: "easy",
             points: 1,
             order: 1,
@@ -224,11 +235,20 @@ export class QuizService {
             question: "What is machine learning?",
             options: [
               { id: "o25", text: "Manual data entry", isCorrect: false },
-              { id: "o26", text: "Teaching machines to learn from data", isCorrect: true },
-              { id: "o27", text: "Building physical machines", isCorrect: false },
+              {
+                id: "o26",
+                text: "Teaching machines to learn from data",
+                isCorrect: true,
+              },
+              {
+                id: "o27",
+                text: "Building physical machines",
+                isCorrect: false,
+              },
               { id: "o28", text: "Writing HTML code", isCorrect: false },
             ],
-            explanation: "Machine learning is about teaching computers to learn from data.",
+            explanation:
+              "Machine learning is about teaching computers to learn from data.",
             difficulty: "medium",
             points: 1,
             order: 1,
@@ -254,10 +274,22 @@ export class QuizService {
             type: "single_choice",
             question: "What does SEO stand for?",
             options: [
-              { id: "o29", text: "Search Engine Organization", isCorrect: false },
-              { id: "o30", text: "Search Engine Optimization", isCorrect: true },
+              {
+                id: "o29",
+                text: "Search Engine Organization",
+                isCorrect: false,
+              },
+              {
+                id: "o30",
+                text: "Search Engine Optimization",
+                isCorrect: true,
+              },
               { id: "o31", text: "Search Engine Operation", isCorrect: false },
-              { id: "o32", text: "Social Engine Optimization", isCorrect: false },
+              {
+                id: "o32",
+                text: "Social Engine Optimization",
+                isCorrect: false,
+              },
             ],
             explanation: "SEO stands for Search Engine Optimization.",
             difficulty: "easy",
@@ -286,11 +318,16 @@ export class QuizService {
             question: "What is Node.js?",
             options: [
               { id: "o33", text: "A frontend framework", isCorrect: false },
-              { id: "o34", text: "A JavaScript runtime for servers", isCorrect: true },
+              {
+                id: "o34",
+                text: "A JavaScript runtime for servers",
+                isCorrect: true,
+              },
               { id: "o35", text: "A database system", isCorrect: false },
               { id: "o36", text: "A design tool", isCorrect: false },
             ],
-            explanation: "Node.js is a JavaScript runtime for building server-side applications.",
+            explanation:
+              "Node.js is a JavaScript runtime for building server-side applications.",
             difficulty: "easy",
             points: 1,
             order: 1,
@@ -321,7 +358,8 @@ export class QuizService {
               { id: "o39", text: "Data storage only", isCorrect: false },
               { id: "o40", text: "A programming language", isCorrect: false },
             ],
-            explanation: "EC2 (Elastic Compute Cloud) is Amazon's cloud computing service.",
+            explanation:
+              "EC2 (Elastic Compute Cloud) is Amazon's cloud computing service.",
             difficulty: "medium",
             points: 1,
             order: 1,
@@ -347,7 +385,11 @@ export class QuizService {
             type: "single_choice",
             question: "What is UX design?",
             options: [
-              { id: "o41", text: "Making things look pretty", isCorrect: false },
+              {
+                id: "o41",
+                text: "Making things look pretty",
+                isCorrect: false,
+              },
               { id: "o42", text: "User experience design", isCorrect: true },
               { id: "o43", text: "A graphics tool", isCorrect: false },
               { id: "o44", text: "Web hosting", isCorrect: false },

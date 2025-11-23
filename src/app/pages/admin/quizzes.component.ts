@@ -27,7 +27,9 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900">Quizzes Management</h1>
+              <h1 class="text-3xl font-bold text-gray-900">
+                Quizzes Management
+              </h1>
               <p class="text-gray-600 mt-2">Create and manage course quizzes</p>
             </div>
             <button
@@ -228,7 +230,8 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                     <span
                       [ngClass]="{
                         'bg-blue-100 text-blue-700': quiz.questions.length > 0,
-                        'bg-gray-100 text-gray-700': quiz.questions.length === 0,
+                        'bg-gray-100 text-gray-700':
+                          quiz.questions.length === 0,
                       }"
                       class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
                     >
@@ -286,8 +289,10 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                       <button
                         (click)="toggleQuizStatus(quiz)"
                         [ngClass]="{
-                          'bg-green-100 text-green-700 hover:bg-green-200': !quiz.isPublished,
-                          'bg-orange-100 text-orange-700 hover:bg-orange-200': quiz.isPublished,
+                          'bg-green-100 text-green-700 hover:bg-green-200':
+                            !quiz.isPublished,
+                          'bg-orange-100 text-orange-700 hover:bg-orange-200':
+                            quiz.isPublished,
                         }"
                         class="px-3 py-1.5 rounded font-medium transition-colors text-xs"
                         [title]="
@@ -311,7 +316,10 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
           </div>
 
           <!-- Empty State -->
-          <div *ngIf="filteredQuizzes.length === 0" class="px-6 py-12 text-center">
+          <div
+            *ngIf="filteredQuizzes.length === 0"
+            class="px-6 py-12 text-center"
+          >
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -325,8 +333,12 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
               ></path>
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900">No quizzes found</h3>
-            <p class="mt-2 text-gray-600">Try adjusting your filters or add a new quiz</p>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">
+              No quizzes found
+            </h3>
+            <p class="mt-2 text-gray-600">
+              Try adjusting your filters or add a new quiz
+            </p>
           </div>
         </div>
       </div>
@@ -521,7 +533,9 @@ export class AdminQuizzesComponent implements OnInit {
       if (this.selectedCourse === "unassigned") {
         results = results.filter((quiz) => !quiz.courseId);
       } else {
-        results = results.filter((quiz) => quiz.courseId === this.selectedCourse);
+        results = results.filter(
+          (quiz) => quiz.courseId === this.selectedCourse,
+        );
       }
     }
 
@@ -602,7 +616,10 @@ export class AdminQuizzesComponent implements OnInit {
       } as any;
       this.quizService.addQuiz(newQuiz).subscribe({
         next: (addedQuiz) => {
-          this.showToast(`Quiz "${addedQuiz.title}" added successfully!`, "success");
+          this.showToast(
+            `Quiz "${addedQuiz.title}" added successfully!`,
+            "success",
+          );
           this.loadQuizzes();
           this.loadStats();
           this.closeFormModal();
@@ -627,17 +644,27 @@ export class AdminQuizzesComponent implements OnInit {
           this.loadStats();
         },
         error: () => {
-          this.showToast("Failed to update quiz status. Please try again.", "error");
+          this.showToast(
+            "Failed to update quiz status. Please try again.",
+            "error",
+          );
         },
       });
   }
 
   deleteQuiz(quizId: string): void {
     const quiz = this.quizzes.find((q) => q.id === quizId);
-    if (confirm(`Are you sure you want to delete "${quiz?.title}"? This action cannot be undone.`)) {
+    if (
+      confirm(
+        `Are you sure you want to delete "${quiz?.title}"? This action cannot be undone.`,
+      )
+    ) {
       this.quizService.deleteQuiz(quizId).subscribe({
         next: () => {
-          this.showToast(`Quiz "${quiz?.title}" deleted successfully!`, "success");
+          this.showToast(
+            `Quiz "${quiz?.title}" deleted successfully!`,
+            "success",
+          );
           this.loadQuizzes();
           this.loadStats();
         },
