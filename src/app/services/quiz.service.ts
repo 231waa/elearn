@@ -663,6 +663,11 @@ export class QuizService {
 
       this.quizzes[quizIndex] = newQuiz;
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
+
       return of(newQuiz);
     }
     return of(undefined);
