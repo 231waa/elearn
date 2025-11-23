@@ -255,7 +255,7 @@ export class CoursesService {
 
   getCoursesByCategory(categoryId: string): Observable<Course[]> {
     return of(
-      this.courses.filter((course) => course.category.id === categoryId),
+      this.courses.filter((course) => course.category?.id === categoryId),
     );
   }
 
