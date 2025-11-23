@@ -331,8 +331,10 @@ export class CoursesService {
       id: Date.now().toString(),
       createdAt: new Date(),
       updatedAt: new Date(),
+      quizIds: course.quizIds || [],
     };
     this.courses.push(newCourse);
+    this.saveCoursesToStorage();
     return of(newCourse);
   }
 
@@ -347,6 +349,7 @@ export class CoursesService {
         ...updates,
         updatedAt: new Date(),
       };
+      this.saveCoursesToStorage();
       return of(this.courses[courseIndex]);
     }
     return of(undefined);
@@ -355,6 +358,9 @@ export class CoursesService {
   deleteCourse(id: string): Observable<boolean> {
     const initialLength = this.courses.length;
     this.courses = this.courses.filter((course) => course.id !== id);
+    if (this.courses.length < initialLength) {
+      this.saveCoursesToStorage();
+    }
     return of(this.courses.length < initialLength);
   }
 
