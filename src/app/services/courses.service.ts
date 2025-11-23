@@ -410,6 +410,10 @@ export class CoursesService {
     this.courses = this.courses.filter((course) => course.id !== id);
     if (this.courses.length < initialLength) {
       this.saveCoursesToStorage();
+
+      // Emit updated courses to all subscribers
+      this.coursesSubject.next([...this.courses]);
+      this.updateStatsSubject();
     }
     return of(this.courses.length < initialLength);
   }
