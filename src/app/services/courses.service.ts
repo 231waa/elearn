@@ -386,4 +386,48 @@ export class CoursesService {
       averageRating,
     });
   }
+
+  addQuizToCourse(courseId: string, quizId: string): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course) {
+      if (!course.quizIds) {
+        course.quizIds = [];
+      }
+      if (!course.quizIds.includes(quizId)) {
+        course.quizIds.push(quizId);
+        this.saveCoursesToStorage();
+        return of(true);
+      }
+      return of(true);
+    }
+    return of(false);
+  }
+
+  removeQuizFromCourse(courseId: string, quizId: string): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course && course.quizIds) {
+      const initialLength = course.quizIds.length;
+      course.quizIds = course.quizIds.filter((id) => id !== quizId);
+      if (course.quizIds.length < initialLength) {
+        this.saveCoursesToStorage();
+        return of(true);
+      }
+    }
+    return of(false);
+  }
+
+  getQuizzesForCourse(courseId: string): Observable<string[]> {
+    const course = this.courses.find((c) => c.id === courseId);
+    return of(course?.quizIds || []);
+  }
+
+  updateCourseQuizzes(courseId: string, quizIds: string[]): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course) {
+      course.quizIds = quizIds;
+      this.saveCoursesToStorage();
+      return of(true);
+    }
+    return of(false);
+  }
 }
