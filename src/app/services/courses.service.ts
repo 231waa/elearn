@@ -6,6 +6,8 @@ import { Course, Category } from "../models";
   providedIn: "root",
 })
 export class CoursesService {
+  private readonly STORAGE_KEY_COURSES = "quiz_app_courses";
+
   private categories: Category[] = [
     {
       id: "1",
