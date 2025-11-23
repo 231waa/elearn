@@ -154,7 +154,52 @@ export class EnrollmentService {
     },
   ];
 
-  constructor() {}
+  // BehaviorSubjects for real-time updates
+  private enrollmentsSubject = new BehaviorSubject<Enrollment[]>(
+    this.enrollments,
+  );
+  private enrollmentStatsSubject = new BehaviorSubject<{
+    totalEnrolled: number;
+    inProgress: number;
+    completed: number;
+    totalProgress: number;
+  }>({
+    totalEnrolled: 0,
+    inProgress: 0,
+    completed: 0,
+    totalProgress: 0,
+  });
+
+  constructor() {
+    this.updateEnrollmentStats("");
+  }
+
+  private updateEnrollmentStats(userId: string): void {
+    const userEnrollments = userId
+      ? this.enrollments.filter((e) => e.userId === userId)
+      : this.enrollments;
+    const totalEnrolled = userEnrollments.length;
+    const inProgress = userEnrollments.filter(
+      (e) => e.status === "active",
+    ).length;
+    const completed = userEnrollments.filter(
+      (e) => e.status === "completed",
+    ).length;
+    const totalProgress =
+      totalEnrolled > 0
+        ? Math.round(
+            userEnrollments.reduce((sum, e) => sum + e.progress, 0) /
+              totalEnrolled,
+          )
+        : 0;
+
+    this.enrollmentStatsSubject.next({
+      totalEnrolled,
+      inProgress,
+      completed,
+      totalProgress,
+    });
+  }
 
   getEnrollmentsByUserId(userId: string): Observable<Enrollment[]> {
     const userEnrollments = this.enrollments.filter((e) => e.userId === userId);
