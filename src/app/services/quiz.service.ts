@@ -847,6 +847,10 @@ export class QuizService {
           q.order = i + 1;
         });
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+
         return of(true);
       }
     }
