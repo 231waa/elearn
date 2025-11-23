@@ -48,11 +48,18 @@ function passwordMatchValidator(
             </p>
           </div>
 
-          <div *ngIf="errorMessage" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div
+            *ngIf="errorMessage"
+            class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg"
+          >
             <p class="text-red-700 text-sm">{{ errorMessage }}</p>
           </div>
 
-          <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="space-y-5">
+          <form
+            [formGroup]="signupForm"
+            (ngSubmit)="onSubmit()"
+            class="space-y-5"
+          >
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2"
                 >First Name</label
@@ -63,7 +70,15 @@ function passwordMatchValidator(
                 placeholder="John"
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
-              <p *ngIf="signupForm.get('firstName')?.hasError('required') && signupForm.get('firstName')?.touched" class="text-xs text-red-600 mt-1">First name is required</p>
+              <p
+                *ngIf="
+                  signupForm.get('firstName')?.hasError('required') &&
+                  signupForm.get('firstName')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                First name is required
+              </p>
             </div>
 
             <div>
@@ -76,7 +91,15 @@ function passwordMatchValidator(
                 placeholder="Doe"
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
-              <p *ngIf="signupForm.get('lastName')?.hasError('required') && signupForm.get('lastName')?.touched" class="text-xs text-red-600 mt-1">Last name is required</p>
+              <p
+                *ngIf="
+                  signupForm.get('lastName')?.hasError('required') &&
+                  signupForm.get('lastName')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Last name is required
+              </p>
             </div>
 
             <div>
@@ -89,8 +112,24 @@ function passwordMatchValidator(
                 placeholder="you@example.com"
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
-              <p *ngIf="signupForm.get('email')?.hasError('required') && signupForm.get('email')?.touched" class="text-xs text-red-600 mt-1">Email is required</p>
-              <p *ngIf="signupForm.get('email')?.hasError('email') && signupForm.get('email')?.touched" class="text-xs text-red-600 mt-1">Please enter a valid email</p>
+              <p
+                *ngIf="
+                  signupForm.get('email')?.hasError('required') &&
+                  signupForm.get('email')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Email is required
+              </p>
+              <p
+                *ngIf="
+                  signupForm.get('email')?.hasError('email') &&
+                  signupForm.get('email')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Please enter a valid email
+              </p>
             </div>
 
             <div>
@@ -104,8 +143,24 @@ function passwordMatchValidator(
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
               <p class="text-xs text-gray-500 mt-1">At least 8 characters</p>
-              <p *ngIf="signupForm.get('password')?.hasError('required') && signupForm.get('password')?.touched" class="text-xs text-red-600 mt-1">Password is required</p>
-              <p *ngIf="signupForm.get('password')?.hasError('minlength') && signupForm.get('password')?.touched" class="text-xs text-red-600 mt-1">Password must be at least 8 characters</p>
+              <p
+                *ngIf="
+                  signupForm.get('password')?.hasError('required') &&
+                  signupForm.get('password')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Password is required
+              </p>
+              <p
+                *ngIf="
+                  signupForm.get('password')?.hasError('minlength') &&
+                  signupForm.get('password')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Password must be at least 8 characters
+              </p>
             </div>
 
             <div>
@@ -118,8 +173,24 @@ function passwordMatchValidator(
                 placeholder="••••••••"
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
-              <p *ngIf="signupForm.get('confirmPassword')?.hasError('required') && signupForm.get('confirmPassword')?.touched" class="text-xs text-red-600 mt-1">Please confirm your password</p>
-              <p *ngIf="signupForm.hasError('passwordMismatch') && signupForm.get('confirmPassword')?.touched" class="text-xs text-red-600 mt-1">Passwords do not match</p>
+              <p
+                *ngIf="
+                  signupForm.get('confirmPassword')?.hasError('required') &&
+                  signupForm.get('confirmPassword')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Please confirm your password
+              </p>
+              <p
+                *ngIf="
+                  signupForm.hasError('passwordMismatch') &&
+                  signupForm.get('confirmPassword')?.touched
+                "
+                class="text-xs text-red-600 mt-1"
+              >
+                Passwords do not match
+              </p>
             </div>
 
             <label class="flex items-start gap-2 cursor-pointer">
@@ -132,7 +203,15 @@ function passwordMatchValidator(
                 >I agree to the Terms of Service and Privacy Policy</span
               >
             </label>
-            <p *ngIf="signupForm.get('termsAccepted')?.hasError('required') && signupForm.get('termsAccepted')?.touched" class="text-xs text-red-600 mt-1">You must agree to the terms</p>
+            <p
+              *ngIf="
+                signupForm.get('termsAccepted')?.hasError('required') &&
+                signupForm.get('termsAccepted')?.touched
+              "
+              class="text-xs text-red-600 mt-1"
+            >
+              You must agree to the terms
+            </p>
 
             <button
               type="submit"

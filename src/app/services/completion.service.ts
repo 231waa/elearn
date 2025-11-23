@@ -26,9 +26,9 @@ export class CompletionService {
   private completionEvents: CourseCompletionEvent[] = [];
 
   // BehaviorSubjects for real-time updates
-  private completionEventsSubject = new BehaviorSubject<CourseCompletionEvent[]>(
-    [],
-  );
+  private completionEventsSubject = new BehaviorSubject<
+    CourseCompletionEvent[]
+  >([]);
 
   constructor(
     private enrollmentService: EnrollmentService,
@@ -64,7 +64,10 @@ export class CompletionService {
               completedCount++;
             }
 
-            if (completedCount + (totalQuizzes - completedCount) === totalQuizzes) {
+            if (
+              completedCount + (totalQuizzes - completedCount) ===
+              totalQuizzes
+            ) {
               observer.next(completedCount === totalQuizzes);
               observer.complete();
             }
@@ -158,7 +161,9 @@ export class CompletionService {
   }
 
   // Get completion events for a course
-  getCourseCompletionEvents(courseId: string): Observable<CourseCompletionEvent[]> {
+  getCourseCompletionEvents(
+    courseId: string,
+  ): Observable<CourseCompletionEvent[]> {
     return new Observable((observer) => {
       const courseEvents = this.completionEvents.filter(
         (e) => e.courseId === courseId,

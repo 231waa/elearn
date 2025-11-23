@@ -69,7 +69,10 @@ export class NotificationService {
       this.notifications.push(newNotification);
 
       // Update subject for admin notifications if it's a system notification
-      if (notification.type === "system" || notification.type === "completion") {
+      if (
+        notification.type === "system" ||
+        notification.type === "completion"
+      ) {
         this.adminNotificationsSubject.next([
           ...this.notifications.filter(
             (n) => n.type === "system" || n.type === "completion",
@@ -90,17 +93,15 @@ export class NotificationService {
     courseName: string,
     courseId: string,
   ): Observable<Notification> {
-    const adminNotification: Omit<
-      Notification,
-      "id" | "createdAt" | "isRead"
-    > = {
-      recipientId: "admin", // Special ID for broadcast to all admins
-      type: "completion",
-      title: "Course Completed 🎉",
-      message: `${studentName} has completed the course "${courseName}"`,
-      icon: "🎓",
-      courseId,
-    };
+    const adminNotification: Omit<Notification, "id" | "createdAt" | "isRead"> =
+      {
+        recipientId: "admin", // Special ID for broadcast to all admins
+        type: "completion",
+        title: "Course Completed 🎉",
+        message: `${studentName} has completed the course "${courseName}"`,
+        icon: "🎓",
+        courseId,
+      };
 
     return this.createNotification(adminNotification);
   }

@@ -163,8 +163,8 @@ import { AuthService } from "../../services/auth.service";
                   Course Completed! 🎉
                 </h3>
                 <p class="text-green-600">
-                  You've completed all quizzes for this course! A certificate has
-                  been generated and a badge has been awarded.
+                  You've completed all quizzes for this course! A certificate
+                  has been generated and a badge has been awarded.
                 </p>
               </div>
             </div>

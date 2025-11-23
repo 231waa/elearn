@@ -4,7 +4,10 @@ import { RouterModule } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
 import { CoursesService } from "../../services/courses.service";
 import { EnrollmentService } from "../../services/enrollment.service";
-import { NotificationService, Notification } from "../../services/notification.service";
+import {
+  NotificationService,
+  Notification,
+} from "../../services/notification.service";
 import { BadgeService, Badge } from "../../services/badge.service";
 import { Enrollment, Course } from "../../models";
 
@@ -80,7 +83,7 @@ import { Enrollment, Course } from "../../models";
                   </h3>
                   <p class="text-gray-600 mt-1">{{ notification.message }}</p>
                   <p class="text-sm text-gray-400 mt-2">
-                    {{ notification.createdAt | date: 'short' }}
+                    {{ notification.createdAt | date: "short" }}
                   </p>
                 </div>
                 <button
@@ -108,7 +111,7 @@ import { Enrollment, Course } from "../../models";
               <p class="font-bold text-sm text-gray-900">{{ badge.name }}</p>
               <p class="text-xs text-gray-600 mt-1">{{ badge.description }}</p>
               <p class="text-xs text-gray-400 mt-2">
-                {{ badge.awardedAt | date: 'short' }}
+                {{ badge.awardedAt | date: "short" }}
               </p>
             </div>
           </div>
@@ -309,11 +312,13 @@ export class StudentDashboardComponent implements OnInit {
   }
 
   dismissNotification(notificationId: string): void {
-    this.notificationService.deleteNotification(notificationId).subscribe(() => {
-      this.notifications = this.notifications.filter(
-        (n) => n.id !== notificationId,
-      );
-    });
+    this.notificationService
+      .deleteNotification(notificationId)
+      .subscribe(() => {
+        this.notifications = this.notifications.filter(
+          (n) => n.id !== notificationId,
+        );
+      });
   }
 
   getCourseForEnrollment(enrollment: Enrollment): Course | undefined {

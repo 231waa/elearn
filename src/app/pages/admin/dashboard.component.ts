@@ -2,8 +2,14 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
-import { NotificationService, Notification } from "../../services/notification.service";
-import { CompletionService, CourseCompletionEvent } from "../../services/completion.service";
+import {
+  NotificationService,
+  Notification,
+} from "../../services/notification.service";
+import {
+  CompletionService,
+  CourseCompletionEvent,
+} from "../../services/completion.service";
 import { User } from "../../models";
 
 @Component({
@@ -372,7 +378,7 @@ import { User } from "../../models";
                 </p>
               </div>
               <span class="text-xs text-gray-500">{{
-                event.completedAt | date: 'short'
+                event.completedAt | date: "short"
               }}</span>
             </div>
           </div>
@@ -383,9 +389,7 @@ import { User } from "../../models";
           class="bg-white rounded-xl shadow-sm p-6 mb-8"
           *ngIf="adminNotifications.length > 0"
         >
-          <h2 class="text-xl font-bold text-gray-900 mb-4">
-            Notifications 🔔
-          </h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Notifications 🔔</h2>
           <div class="space-y-3">
             <div
               *ngFor="let notification of adminNotifications"
@@ -394,14 +398,16 @@ import { User } from "../../models";
               <div
                 class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0"
               >
-                <span class="text-lg">{{ notification.icon || '📢' }}</span>
+                <span class="text-lg">{{ notification.icon || "📢" }}</span>
               </div>
               <div class="flex-1">
-                <p class="font-medium text-gray-900">{{ notification.title }}</p>
+                <p class="font-medium text-gray-900">
+                  {{ notification.title }}
+                </p>
                 <p class="text-sm text-gray-600">{{ notification.message }}</p>
               </div>
               <span class="text-xs text-gray-500">{{
-                notification.createdAt | date: 'short'
+                notification.createdAt | date: "short"
               }}</span>
             </div>
           </div>
@@ -528,11 +534,9 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   private loadCompletionEvents(): void {
-    this.completionService
-      .getCompletionEvents()
-      .subscribe((events) => {
-        this.completionEvents = events.slice(0, 5); // Show latest 5
-      });
+    this.completionService.getCompletionEvents().subscribe((events) => {
+      this.completionEvents = events.slice(0, 5); // Show latest 5
+    });
   }
 
   private loadAdminNotifications(): void {
