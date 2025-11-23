@@ -6,6 +6,7 @@ import { CoursesService } from "../../services/courses.service";
 import { QuizService } from "../../services/quiz.service";
 import { Course, Quiz } from "../../models";
 import { CourseFormModalComponent } from "../../components/course-form-modal.component";
+import { CourseQuizzesModalComponent } from "../../components/course-quizzes-modal.component";
 
 @Component({
   selector: "app-admin-courses",
