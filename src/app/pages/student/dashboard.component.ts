@@ -271,6 +271,8 @@ export class StudentDashboardComponent implements OnInit {
       this.currentUserFirstName = currentUser.firstName;
       this.loadEnrollmentData(currentUser.id);
       this.loadCourses();
+      this.loadNotifications(currentUser.id);
+      this.loadBadges(currentUser.id);
     }
   }
 
@@ -289,6 +291,28 @@ export class StudentDashboardComponent implements OnInit {
   private loadCourses(): void {
     this.coursesService.getCourses().subscribe((courses) => {
       this.allCourses = courses;
+    });
+  }
+
+  private loadNotifications(userId: string): void {
+    this.notificationService
+      .getStudentNotifications(userId)
+      .subscribe((notifications) => {
+        this.notifications = notifications.slice(0, 5); // Show latest 5
+      });
+  }
+
+  private loadBadges(userId: string): void {
+    this.badgeService.getUserBadges(userId).subscribe((badges) => {
+      this.badges = badges;
+    });
+  }
+
+  dismissNotification(notificationId: string): void {
+    this.notificationService.deleteNotification(notificationId).subscribe(() => {
+      this.notifications = this.notifications.filter(
+        (n) => n.id !== notificationId,
+      );
     });
   }
 
