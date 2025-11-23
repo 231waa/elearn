@@ -844,26 +844,7 @@ export class QuizService {
     totalQuestions: number;
     averagePassingScore: number;
   }> {
-    const totalQuizzes = this.quizzes.length;
-    const publishedQuizzes = this.quizzes.filter((q) => q.isPublished).length;
-    const unpublishedQuizzes = totalQuizzes - publishedQuizzes;
-    const totalQuestions = this.quizzes.reduce(
-      (sum, q) => sum + q.questions.length,
-      0,
-    );
-    const averagePassingScore =
-      this.quizzes.length > 0
-        ? this.quizzes.reduce((sum, q) => sum + q.passingScore, 0) /
-          this.quizzes.length
-        : 0;
-
-    return of({
-      totalQuizzes,
-      publishedQuizzes,
-      unpublishedQuizzes,
-      totalQuestions,
-      averagePassingScore,
-    });
+    return this.statsSubject.asObservable();
   }
 
   getQuizResults(quizId: string): Observable<QuizResult[]> {
