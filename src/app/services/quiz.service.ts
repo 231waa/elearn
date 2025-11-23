@@ -13,7 +13,7 @@ export class QuizService {
   private quizzes: Quiz[];
   private quizResults: QuizResult[];
 
-  constructor() {
+  constructor(private coursesService: CoursesService) {
     this.quizzes = this.loadQuizzesFromStorage();
     this.quizResults = this.loadResultsFromStorage();
   }
