@@ -239,43 +239,67 @@ export class CertificateService {
   }
 
   getTemplates(): Observable<CertificateTemplate[]> {
-    return of(this.templates);
+    return this.templatesSubject.asObservable();
   }
 
   getTemplateById(id: string): Observable<CertificateTemplate | undefined> {
-    return of(this.templates.find((template) => template.id === id));
+    return new Observable((observer) => {
+      const template = this.templates.find((template) => template.id === id);
+      observer.next(template);
+      observer.complete();
+    });
   }
 
   addTemplate(
     template: Omit<CertificateTemplate, "id">,
   ): Observable<CertificateTemplate> {
-    const newTemplate: CertificateTemplate = {
-      ...template,
-      id: Date.now().toString(),
-    };
-    this.templates.push(newTemplate);
-    return of(newTemplate);
+    return new Observable((observer) => {
+      const newTemplate: CertificateTemplate = {
+        ...template,
+        id: Date.now().toString(),
+      };
+      this.templates.push(newTemplate);
+      this.templatesSubject.next([...this.templates]);
+      this.updateStatsSubject();
+      observer.next(newTemplate);
+      observer.complete();
+    });
   }
 
   updateTemplate(
     id: string,
     updates: Partial<CertificateTemplate>,
   ): Observable<CertificateTemplate | undefined> {
-    const templateIndex = this.templates.findIndex((t) => t.id === id);
-    if (templateIndex > -1) {
-      this.templates[templateIndex] = {
-        ...this.templates[templateIndex],
-        ...updates,
-      };
-      return of(this.templates[templateIndex]);
-    }
-    return of(undefined);
+    return new Observable((observer) => {
+      const templateIndex = this.templates.findIndex((t) => t.id === id);
+      if (templateIndex > -1) {
+        this.templates[templateIndex] = {
+          ...this.templates[templateIndex],
+          ...updates,
+        };
+        this.templatesSubject.next([...this.templates]);
+        this.updateStatsSubject();
+        observer.next(this.templates[templateIndex]);
+      } else {
+        observer.next(undefined);
+      }
+      observer.complete();
+    });
   }
 
   deleteTemplate(id: string): Observable<boolean> {
-    const initialLength = this.templates.length;
-    this.templates = this.templates.filter((t) => t.id !== id);
-    return of(this.templates.length < initialLength);
+    return new Observable((observer) => {
+      const initialLength = this.templates.length;
+      this.templates = this.templates.filter((t) => t.id !== id);
+      if (this.templates.length < initialLength) {
+        this.templatesSubject.next([...this.templates]);
+        this.updateStatsSubject();
+        observer.next(true);
+      } else {
+        observer.next(false);
+      }
+      observer.complete();
+    });
   }
 
   getStats(): Observable<{
@@ -284,23 +308,6 @@ export class CertificateService {
     certificatesIssuedThisMonth: number;
     averageCertificatesPerCourse: number;
   }> {
-    const totalCertificates = this.certificates.length;
-    const totalTemplates = this.templates.length;
-    const thisMonth = new Date();
-    thisMonth.setMonth(thisMonth.getMonth() - 1);
-    const certificatesIssuedThisMonth = this.certificates.filter(
-      (cert) => cert.issuedAt > thisMonth,
-    ).length;
-    const uniqueCourses = new Set(this.certificates.map((c) => c.courseId))
-      .size;
-    const averageCertificatesPerCourse =
-      uniqueCourses > 0 ? totalCertificates / uniqueCourses : 0;
-
-    return of({
-      totalCertificates,
-      totalTemplates,
-      certificatesIssuedThisMonth,
-      averageCertificatesPerCourse,
-    });
+    return this.statsSubject.asObservable();
   }
 }
