@@ -676,6 +676,10 @@ export class AdminCoursesComponent implements OnInit {
   showFormModal = false;
   selectedCourseForEdit: Course | null = null;
 
+  // Quizzes Modal
+  showQuizzesModal = false;
+  selectedCourseForQuizzes: Course | null = null;
+
   // Toasts
   showSuccessToast = false;
   showErrorToast = false;
