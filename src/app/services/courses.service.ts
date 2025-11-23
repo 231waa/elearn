@@ -55,6 +55,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["1"],
       enrollmentCount: 1250,
       rating: 4.8,
     },
