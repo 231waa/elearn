@@ -13,9 +13,49 @@ export class QuizService {
   private quizzes: Quiz[];
   private quizResults: QuizResult[];
 
+  // BehaviorSubjects for real-time updates
+  private quizzesSubject = new BehaviorSubject<Quiz[]>([]);
+  private resultsSubject = new BehaviorSubject<QuizResult[]>([]);
+  private statsSubject = new BehaviorSubject<{
+    totalQuizzes: number;
+    publishedQuizzes: number;
+    unpublishedQuizzes: number;
+    totalQuestions: number;
+    averagePassingScore: number;
+  }>({
+    totalQuizzes: 0,
+    publishedQuizzes: 0,
+    unpublishedQuizzes: 0,
+    totalQuestions: 0,
+    averagePassingScore: 0,
+  });
+
   constructor(private coursesService: CoursesService) {
     this.quizzes = this.loadQuizzesFromStorage();
     this.quizResults = this.loadResultsFromStorage();
+
+    // Initialize subjects with loaded data
+    this.quizzesSubject.next(this.quizzes);
+    this.resultsSubject.next(this.quizResults);
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalQuizzes: this.quizzes.length,
+      publishedQuizzes: this.quizzes.filter((q) => q.isPublished).length,
+      unpublishedQuizzes: this.quizzes.filter((q) => !q.isPublished).length,
+      totalQuestions: this.quizzes.reduce(
+        (sum, q) => sum + q.questions.length,
+        0,
+      ),
+      averagePassingScore:
+        this.quizzes.length > 0
+          ? this.quizzes.reduce((sum, q) => sum + q.passingScore, 0) /
+            this.quizzes.length
+          : 0,
+    };
+    this.statsSubject.next(stats);
   }
 
   private getDefaultQuizzes(): Quiz[] {
