@@ -762,6 +762,10 @@ export class QuizService {
       });
       if (quiz.questions.length < initialLength) {
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+        this.updateStatsSubject();
       }
       return of(quiz.questions.length < initialLength);
     }
