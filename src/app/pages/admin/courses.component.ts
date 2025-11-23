@@ -3,7 +3,8 @@ import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { CoursesService } from "../../services/courses.service";
-import { Course } from "../../models";
+import { QuizService } from "../../services/quiz.service";
+import { Course, Quiz } from "../../models";
 import { CourseFormModalComponent } from "../../components/course-form-modal.component";
 
 @Component({
@@ -633,6 +634,7 @@ export class AdminCoursesComponent implements OnInit {
   courses: Course[] = [];
   filteredCourses: Course[] = [];
   categories: any[] = [];
+  quizzes: Quiz[] = [];
   stats = {
     totalCourses: 0,
     publishedCourses: 0,
@@ -657,13 +659,27 @@ export class AdminCoursesComponent implements OnInit {
   successMessage = "";
   errorMessage = "";
 
-  constructor(private coursesService: CoursesService) {}
+  constructor(
+    private coursesService: CoursesService,
+    private quizService: QuizService,
+  ) {}
 
   ngOnInit(): void {
     this.loadViewMode();
     this.loadCourses();
     this.loadCategories();
+    this.loadQuizzes();
     this.loadStats();
+  }
+
+  loadQuizzes(): void {
+    this.quizService.getQuizzes().subscribe((quizzes) => {
+      this.quizzes = quizzes;
+    });
+  }
+
+  getQuizzesForCourse(courseId: string): Quiz[] {
+    return this.quizzes.filter((quiz) => quiz.courseId === courseId);
   }
 
   loadViewMode(): void {
