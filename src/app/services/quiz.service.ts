@@ -947,6 +947,10 @@ export class QuizService {
 
     if (deleted) {
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
     }
 
     return of(deleted);
