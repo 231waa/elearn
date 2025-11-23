@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, BehaviorSubject } from "rxjs";
 import { Enrollment, LessonProgress } from "../models";
 
 @Injectable({
