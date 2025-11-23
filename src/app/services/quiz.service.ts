@@ -788,6 +788,10 @@ export class QuizService {
           ...updates,
         };
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+
         return of(quiz.questions[questionIndex]);
       }
     }
