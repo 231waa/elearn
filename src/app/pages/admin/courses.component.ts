@@ -11,7 +11,13 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
 @Component({
   selector: "app-admin-courses",
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, CourseFormModalComponent, CourseQuizzesModalComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    CourseFormModalComponent,
+    CourseQuizzesModalComponent,
+  ],
   template: `
     <div class="min-h-screen bg-gray-50">
       <!-- Header -->
@@ -329,12 +335,16 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
                   <td class="px-6 py-4 text-sm">
                     <span
                       [ngClass]="{
-                        'bg-purple-100 text-purple-700': (course.quizIds?.length || 0) > 0,
-                        'bg-gray-100 text-gray-700': (course.quizIds?.length || 0) === 0,
+                        'bg-purple-100 text-purple-700':
+                          (course.quizIds?.length || 0) > 0,
+                        'bg-gray-100 text-gray-700':
+                          (course.quizIds?.length || 0) === 0,
                       }"
                       class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
                     >
-                      {{ course.quizIds?.length || 0 }} quiz{{ (course.quizIds?.length || 0) !== 1 ? 'zes' : '' }}
+                      {{ course.quizIds?.length || 0 }} quiz{{
+                        (course.quizIds?.length || 0) !== 1 ? "zes" : ""
+                      }}
                     </span>
                   </td>
 

@@ -304,7 +304,10 @@ export class CoursesService {
 
   private saveCoursesToStorage(): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY_COURSES, JSON.stringify(this.courses));
+      localStorage.setItem(
+        this.STORAGE_KEY_COURSES,
+        JSON.stringify(this.courses),
+      );
     } catch (error) {
       console.error("Error saving courses to storage:", error);
     }
@@ -466,7 +469,10 @@ export class CoursesService {
     return of(course?.quizIds || []);
   }
 
-  updateCourseQuizzes(courseId: string, quizIds: string[]): Observable<boolean> {
+  updateCourseQuizzes(
+    courseId: string,
+    quizIds: string[],
+  ): Observable<boolean> {
     const course = this.courses.find((c) => c.id === courseId);
     if (course) {
       course.quizIds = quizIds;

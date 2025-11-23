@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Course, Quiz } from "../models";
@@ -20,7 +28,9 @@ import { CoursesService } from "../services/courses.service";
         (click)="$event.stopPropagation()"
       >
         <!-- Header -->
-        <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+        <div
+          class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between"
+        >
           <div>
             <h2 class="text-xl font-bold text-gray-900">
               Manage Quizzes for {{ course?.title }}
@@ -76,8 +86,13 @@ import { CoursesService } from "../services/courses.service";
               Associated Quizzes ({{ associatedQuizzes.length }})
             </h3>
 
-            <div *ngIf="associatedQuizzes.length === 0" class="bg-gray-50 rounded-lg p-6 text-center">
-              <p class="text-gray-600">No quizzes are currently associated with this course</p>
+            <div
+              *ngIf="associatedQuizzes.length === 0"
+              class="bg-gray-50 rounded-lg p-6 text-center"
+            >
+              <p class="text-gray-600">
+                No quizzes are currently associated with this course
+              </p>
             </div>
 
             <div *ngIf="associatedQuizzes.length > 0" class="space-y-3">
@@ -100,7 +115,9 @@ import { CoursesService } from "../services/courses.service";
                     >
                       {{ quiz.isPublished ? "Published" : "Unpublished" }}
                     </span>
-                    <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+                    <span
+                      class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded"
+                    >
                       {{ quiz.questions?.length || 0 }} questions
                     </span>
                   </div>
@@ -122,11 +139,17 @@ import { CoursesService } from "../services/courses.service";
               Available Quizzes ({{ filteredAvailableQuizzes.length }})
             </h3>
 
-            <div *ngIf="filteredAvailableQuizzes.length === 0" class="bg-gray-50 rounded-lg p-6 text-center">
+            <div
+              *ngIf="filteredAvailableQuizzes.length === 0"
+              class="bg-gray-50 rounded-lg p-6 text-center"
+            >
               <p class="text-gray-600">No available quizzes to add</p>
             </div>
 
-            <div *ngIf="filteredAvailableQuizzes.length > 0" class="space-y-3 max-h-96 overflow-y-auto">
+            <div
+              *ngIf="filteredAvailableQuizzes.length > 0"
+              class="space-y-3 max-h-96 overflow-y-auto"
+            >
               <div
                 *ngFor="let quiz of filteredAvailableQuizzes"
                 class="bg-white rounded-lg p-4 border border-gray-200 hover:border-blue-300 hover:shadow-sm transition-all flex items-start justify-between gap-4"
@@ -159,7 +182,9 @@ import { CoursesService } from "../services/courses.service";
                     >
                       {{ quiz.isPublished ? "Published" : "Unpublished" }}
                     </span>
-                    <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+                    <span
+                      class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded"
+                    >
                       {{ quiz.questions?.length || 0 }} questions
                     </span>
                   </div>
@@ -214,7 +239,7 @@ export class CourseQuizzesModalComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['isOpen']?.currentValue === true && this.course) {
+    if (changes["isOpen"]?.currentValue === true && this.course) {
       this.loadAssociatedQuizzes();
       this.updateAvailableQuizzes();
     }
@@ -238,8 +263,8 @@ export class CourseQuizzesModalComponent implements OnInit, OnChanges {
   loadAssociatedQuizzes(): void {
     if (!this.course) return;
 
-    this.associatedQuizzes = this.allQuizzes.filter(
-      (quiz) => this.course?.quizIds?.includes(quiz.id),
+    this.associatedQuizzes = this.allQuizzes.filter((quiz) =>
+      this.course?.quizIds?.includes(quiz.id),
     );
     this.updateAvailableQuizzes();
   }
@@ -281,10 +306,12 @@ export class CourseQuizzesModalComponent implements OnInit, OnChanges {
     this.coursesService
       .updateCourseQuizzes(this.course.id, updatedQuizIds)
       .subscribe(() => {
-        this.quizService.updateQuiz(quizId, { courseId: this.course!.id }).subscribe(() => {
-          this.loadAssociatedQuizzes();
-          this.updated.emit();
-        });
+        this.quizService
+          .updateQuiz(quizId, { courseId: this.course!.id })
+          .subscribe(() => {
+            this.loadAssociatedQuizzes();
+            this.updated.emit();
+          });
       });
   }
 
@@ -297,10 +324,12 @@ export class CourseQuizzesModalComponent implements OnInit, OnChanges {
     this.coursesService
       .updateCourseQuizzes(this.course.id, updatedQuizIds)
       .subscribe(() => {
-        this.quizService.updateQuiz(quizId, { courseId: undefined }).subscribe(() => {
-          this.loadAssociatedQuizzes();
-          this.updated.emit();
-        });
+        this.quizService
+          .updateQuiz(quizId, { courseId: undefined })
+          .subscribe(() => {
+            this.loadAssociatedQuizzes();
+            this.updated.emit();
+          });
       });
   }
 

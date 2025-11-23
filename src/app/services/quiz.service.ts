@@ -635,7 +635,9 @@ export class QuizService {
     this.updateStatsSubject();
 
     if (newQuiz.courseId) {
-      this.coursesService.addQuizToCourse(newQuiz.courseId, newQuiz.id).subscribe();
+      this.coursesService
+        .addQuizToCourse(newQuiz.courseId, newQuiz.id)
+        .subscribe();
     }
 
     return of(newQuiz);
@@ -652,9 +654,14 @@ export class QuizService {
       };
 
       // Handle course linkage changes
-      if (updates.courseId !== undefined && updates.courseId !== oldQuiz.courseId) {
+      if (
+        updates.courseId !== undefined &&
+        updates.courseId !== oldQuiz.courseId
+      ) {
         if (oldQuiz.courseId) {
-          this.coursesService.removeQuizFromCourse(oldQuiz.courseId, id).subscribe();
+          this.coursesService
+            .removeQuizFromCourse(oldQuiz.courseId, id)
+            .subscribe();
         }
         if (updates.courseId) {
           this.coursesService.addQuizToCourse(updates.courseId, id).subscribe();
