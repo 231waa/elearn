@@ -129,8 +129,42 @@ export class UsersService {
     },
   ];
 
+  // BehaviorSubjects for real-time updates
+  private usersSubject = new BehaviorSubject<User[]>(this.users);
+  private statsSubject = new BehaviorSubject<{
+    totalUsers: number;
+    activeUsers: number;
+    inactiveUsers: number;
+    studentCount: number;
+    instructorCount: number;
+    adminCount: number;
+  }>({
+    totalUsers: 0,
+    activeUsers: 0,
+    inactiveUsers: 0,
+    studentCount: 0,
+    instructorCount: 0,
+    adminCount: 0,
+  });
+
+  constructor() {
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalUsers: this.users.length,
+      activeUsers: this.users.filter((u) => u.isActive).length,
+      inactiveUsers: this.users.filter((u) => !u.isActive).length,
+      studentCount: this.users.filter((u) => u.role === "student").length,
+      instructorCount: this.users.filter((u) => u.role === "instructor").length,
+      adminCount: this.users.filter((u) => u.role === "admin").length,
+    };
+    this.statsSubject.next(stats);
+  }
+
   getUsers(): Observable<User[]> {
-    return of(this.users);
+    return this.usersSubject.asObservable();
   }
 
   getUserById(id: string): Observable<User | undefined> {
