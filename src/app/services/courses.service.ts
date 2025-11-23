@@ -344,7 +344,7 @@ export class CoursesService {
   }
 
   getCategories(): Observable<Category[]> {
-    return of(this.categories);
+    return this.categoriesSubject.asObservable();
   }
 
   getPopularCourses(limit: number = 5): Observable<Course[]> {
