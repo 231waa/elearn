@@ -679,6 +679,11 @@ export class QuizService {
     this.quizzes = this.quizzes.filter((quiz) => quiz.id !== id);
     if (this.quizzes.length < initialLength) {
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
+
       if (quiz?.courseId) {
         this.coursesService.removeQuizFromCourse(quiz.courseId, id).subscribe();
       }
