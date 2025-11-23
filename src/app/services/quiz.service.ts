@@ -630,6 +630,10 @@ export class QuizService {
     this.quizzes.push(newQuiz);
     this.saveQuizzesToStorage();
 
+    // Emit updated quizzes to all subscribers
+    this.quizzesSubject.next([...this.quizzes]);
+    this.updateStatsSubject();
+
     if (newQuiz.courseId) {
       this.coursesService.addQuizToCourse(newQuiz.courseId, newQuiz.id).subscribe();
     }
