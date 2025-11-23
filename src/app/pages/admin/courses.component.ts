@@ -320,6 +320,19 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
                     </div>
                   </td>
 
+                  <!-- Quizzes -->
+                  <td class="px-6 py-4 text-sm">
+                    <span
+                      [ngClass]="{
+                        'bg-purple-100 text-purple-700': (course.quizIds?.length || 0) > 0,
+                        'bg-gray-100 text-gray-700': (course.quizIds?.length || 0) === 0,
+                      }"
+                      class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                    >
+                      {{ course.quizIds?.length || 0 }} quiz{{ (course.quizIds?.length || 0) !== 1 ? 'zes' : '' }}
+                    </span>
+                  </td>
+
                   <!-- Actions -->
                   <td class="px-6 py-4 text-sm">
                     <div class="flex items-center gap-2 flex-wrap">
