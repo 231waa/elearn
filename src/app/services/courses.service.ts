@@ -8,6 +8,23 @@ import { Course, Category } from "../models";
 export class CoursesService {
   private readonly STORAGE_KEY_COURSES = "quiz_app_courses";
 
+  // BehaviorSubjects for real-time updates
+  private coursesSubject = new BehaviorSubject<Course[]>([]);
+  private categoriesSubject = new BehaviorSubject<Category[]>([]);
+  private statsSubject = new BehaviorSubject<{
+    totalCourses: number;
+    publishedCourses: number;
+    unpublishedCourses: number;
+    totalEnrollments: number;
+    averageRating: number;
+  }>({
+    totalCourses: 0,
+    publishedCourses: 0,
+    unpublishedCourses: 0,
+    totalEnrollments: 0,
+    averageRating: 0,
+  });
+
   private categories: Category[] = [
     {
       id: "1",
