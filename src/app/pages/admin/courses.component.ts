@@ -801,6 +801,21 @@ export class AdminCoursesComponent implements OnInit {
     this.selectedCourseForEdit = null;
   }
 
+  manageQuizzes(course: Course): void {
+    this.selectedCourseForQuizzes = course;
+    this.showQuizzesModal = true;
+  }
+
+  closeQuizzesModal(): void {
+    this.showQuizzesModal = false;
+    this.selectedCourseForQuizzes = null;
+  }
+
+  onQuizzesUpdated(): void {
+    this.loadCourses();
+    this.loadStats();
+  }
+
   handleFormSubmit(formData: Partial<Course>): void {
     if (this.selectedCourseForEdit) {
       this.coursesService
