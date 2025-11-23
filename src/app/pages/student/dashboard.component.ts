@@ -254,11 +254,15 @@ export class StudentDashboardComponent implements OnInit {
   };
   continueLearningCourses: Enrollment[] = [];
   allCourses: Course[] = [];
+  notifications: Notification[] = [];
+  badges: Badge[] = [];
 
   constructor(
     private authService: AuthService,
     private coursesService: CoursesService,
     private enrollmentService: EnrollmentService,
+    private notificationService: NotificationService,
+    private badgeService: BadgeService,
   ) {}
 
   ngOnInit(): void {
