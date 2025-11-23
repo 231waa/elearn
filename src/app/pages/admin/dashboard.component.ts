@@ -2,6 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
+import { NotificationService, Notification } from "../../services/notification.service";
+import { CompletionService, CourseCompletionEvent } from "../../services/completion.service";
 import { User } from "../../models";
 
 @Component({
