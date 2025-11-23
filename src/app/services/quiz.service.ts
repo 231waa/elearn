@@ -625,10 +625,14 @@ export class QuizService {
   }
 
   deleteQuiz(id: string): Observable<boolean> {
+    const quiz = this.quizzes.find((q) => q.id === id);
     const initialLength = this.quizzes.length;
     this.quizzes = this.quizzes.filter((quiz) => quiz.id !== id);
     if (this.quizzes.length < initialLength) {
       this.saveQuizzesToStorage();
+      if (quiz?.courseId) {
+        this.coursesService.removeQuizFromCourse(quiz.courseId, id).subscribe();
+      }
     }
     return of(this.quizzes.length < initialLength);
   }
