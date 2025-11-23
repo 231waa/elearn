@@ -166,6 +166,11 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                   <th
                     class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
                   >
+                    Course
+                  </th>
+                  <th
+                    class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
+                  >
                     Questions
                   </th>
                   <th
@@ -203,6 +208,19 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
                         {{ quiz.description || "No description" }}
                       </p>
                     </div>
+                  </td>
+
+                  <!-- Course -->
+                  <td class="px-6 py-4 text-sm text-gray-600">
+                    <span
+                      [ngClass]="{
+                        'bg-blue-100 text-blue-700': quiz.courseId,
+                        'bg-gray-100 text-gray-700': !quiz.courseId,
+                      }"
+                      class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                    >
+                      {{ getCourseName(quiz.courseId) }}
+                    </span>
                   </td>
 
                   <!-- Questions -->
