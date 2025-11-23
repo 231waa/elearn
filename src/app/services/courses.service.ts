@@ -311,7 +311,7 @@ export class CoursesService {
   }
 
   getCourses(): Observable<Course[]> {
-    return of(this.courses);
+    return this.coursesSubject.asObservable();
   }
 
   getCourseById(id: string): Observable<Course | undefined> {
