@@ -717,7 +717,7 @@ export class AdminCoursesComponent implements OnInit {
 
     if (this.selectedCategory) {
       results = results.filter(
-        (course) => course.category.id === this.selectedCategory,
+        (course) => course.category?.id === this.selectedCategory,
       );
     }
 
