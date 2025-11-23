@@ -2,6 +2,8 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router, ActivatedRoute, RouterModule } from "@angular/router";
 import { QuizResult } from "../../models";
+import { CompletionService } from "../../services/completion.service";
+import { AuthService } from "../../services/auth.service";
 
 @Component({
   selector: "app-quiz-results",
@@ -149,6 +151,25 @@ import { QuizResult } from "../../models";
             </div>
           </div>
 
+          <!-- Completion Toast -->
+          <div
+            *ngIf="courseCompleted && result.isPassed"
+            class="px-8 py-6 border-t border-gray-200 bg-gradient-to-r from-green-50 to-blue-50"
+          >
+            <div class="flex items-center gap-4">
+              <div class="text-4xl">🎓</div>
+              <div>
+                <h3 class="font-bold text-green-700 text-lg">
+                  Course Completed! 🎉
+                </h3>
+                <p class="text-green-600">
+                  You've completed all quizzes for this course! A certificate
+                  has been generated and a badge has been awarded.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <!-- Actions -->
           <div class="px-8 py-8 border-t border-gray-200 flex flex-wrap gap-4">
             <button
@@ -165,11 +186,18 @@ import { QuizResult } from "../../models";
               Back to Course
             </button>
             <button
-              *ngIf="result.isPassed"
+              *ngIf="result.isPassed && !courseCompleted"
               (click)="goToNextModule()"
               class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold ml-auto"
             >
               Continue Learning →
+            </button>
+            <button
+              *ngIf="courseCompleted && result.isPassed"
+              (click)="goToDashboard()"
+              class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold ml-auto"
+            >
+              View Dashboard →
             </button>
           </div>
         </div>
@@ -194,10 +222,14 @@ import { QuizResult } from "../../models";
 })
 export class QuizResultsComponent implements OnInit {
   result: QuizResult | null = null;
+  courseCompleted = false;
+  isCheckingCompletion = false;
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private completionService: CompletionService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -208,7 +240,40 @@ export class QuizResultsComponent implements OnInit {
     }
     if (!this.result) {
       this.router.navigate(["/student/dashboard"]);
+      return;
     }
+
+    // Check for course completion if quiz was passed
+    if (this.result.isPassed) {
+      this.checkAndHandleCourseCompletion();
+    }
+  }
+
+  private checkAndHandleCourseCompletion(): void {
+    this.isCheckingCompletion = true;
+    const courseId = this.route.snapshot.params["courseId"];
+    const currentUser = this.authService.getCurrentUser();
+
+    if (!currentUser || !courseId) {
+      this.isCheckingCompletion = false;
+      return;
+    }
+
+    this.completionService
+      .hasCompletedAllQuizzes(currentUser.id, courseId)
+      .subscribe((allCompleted) => {
+        if (allCompleted) {
+          // Trigger course completion flow
+          this.completionService
+            .completeCourse(currentUser.id, courseId)
+            .subscribe(() => {
+              this.courseCompleted = true;
+              this.isCheckingCompletion = false;
+            });
+        } else {
+          this.isCheckingCompletion = false;
+        }
+      });
   }
 
   retakeQuiz(): void {
@@ -223,6 +288,10 @@ export class QuizResultsComponent implements OnInit {
   }
 
   goToNextModule(): void {
+    this.router.navigate(["/student/dashboard"]);
+  }
+
+  goToDashboard(): void {
     this.router.navigate(["/student/dashboard"]);
   }
 }

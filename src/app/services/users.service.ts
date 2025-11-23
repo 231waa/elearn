@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, BehaviorSubject } from "rxjs";
 import { User } from "../models";
 
 @Injectable({
@@ -129,54 +129,114 @@ export class UsersService {
     },
   ];
 
+  // BehaviorSubjects for real-time updates
+  private usersSubject = new BehaviorSubject<User[]>(this.users);
+  private statsSubject = new BehaviorSubject<{
+    totalUsers: number;
+    activeUsers: number;
+    inactiveUsers: number;
+    studentCount: number;
+    instructorCount: number;
+    adminCount: number;
+  }>({
+    totalUsers: 0,
+    activeUsers: 0,
+    inactiveUsers: 0,
+    studentCount: 0,
+    instructorCount: 0,
+    adminCount: 0,
+  });
+
+  constructor() {
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalUsers: this.users.length,
+      activeUsers: this.users.filter((u) => u.isActive).length,
+      inactiveUsers: this.users.filter((u) => !u.isActive).length,
+      studentCount: this.users.filter((u) => u.role === "student").length,
+      instructorCount: this.users.filter((u) => u.role === "instructor").length,
+      adminCount: this.users.filter((u) => u.role === "admin").length,
+    };
+    this.statsSubject.next(stats);
+  }
+
   getUsers(): Observable<User[]> {
-    return of(this.users);
+    return this.usersSubject.asObservable();
   }
 
   getUserById(id: string): Observable<User | undefined> {
-    return of(this.users.find((user) => user.id === id));
+    return new Observable((observer) => {
+      const user = this.users.find((user) => user.id === id);
+      observer.next(user);
+      observer.complete();
+    });
   }
 
   searchUsers(query: string): Observable<User[]> {
-    const lowercaseQuery = query.toLowerCase();
-    return of(
-      this.users.filter(
+    return new Observable((observer) => {
+      const lowercaseQuery = query.toLowerCase();
+      const results = this.users.filter(
         (user) =>
           user.firstName.toLowerCase().includes(lowercaseQuery) ||
           user.lastName.toLowerCase().includes(lowercaseQuery) ||
           user.email.toLowerCase().includes(lowercaseQuery),
-      ),
-    );
+      );
+      observer.next(results);
+      observer.complete();
+    });
   }
 
   getUsersByRole(role: string): Observable<User[]> {
-    return of(this.users.filter((user) => user.role === role));
+    return new Observable((observer) => {
+      const results = this.users.filter((user) => user.role === role);
+      observer.next(results);
+      observer.complete();
+    });
   }
 
   toggleUserStatus(userId: string): Observable<User | null> {
-    const user = this.users.find((u) => u.id === userId);
-    if (user) {
-      user.isActive = !user.isActive;
-      user.updatedAt = new Date();
-    }
-    return of(user || null);
+    return new Observable((observer) => {
+      const user = this.users.find((u) => u.id === userId);
+      if (user) {
+        user.isActive = !user.isActive;
+        user.updatedAt = new Date();
+        this.usersSubject.next([...this.users]);
+        this.updateStatsSubject();
+      }
+      observer.next(user || null);
+      observer.complete();
+    });
   }
 
   updateUser(id: string, updates: Partial<User>): Observable<User | null> {
-    const user = this.users.find((u) => u.id === id);
-    if (user) {
-      Object.assign(user, updates, { updatedAt: new Date() });
-    }
-    return of(user || null);
+    return new Observable((observer) => {
+      const user = this.users.find((u) => u.id === id);
+      if (user) {
+        Object.assign(user, updates, { updatedAt: new Date() });
+        this.usersSubject.next([...this.users]);
+        this.updateStatsSubject();
+      }
+      observer.next(user || null);
+      observer.complete();
+    });
   }
 
   deleteUser(id: string): Observable<boolean> {
-    const index = this.users.findIndex((u) => u.id === id);
-    if (index > -1) {
-      this.users.splice(index, 1);
-      return of(true);
-    }
-    return of(false);
+    return new Observable((observer) => {
+      const index = this.users.findIndex((u) => u.id === id);
+      if (index > -1) {
+        this.users.splice(index, 1);
+        this.usersSubject.next([...this.users]);
+        this.updateStatsSubject();
+        observer.next(true);
+      } else {
+        observer.next(false);
+      }
+      observer.complete();
+    });
   }
 
   getStats(): Observable<{
@@ -187,13 +247,6 @@ export class UsersService {
     instructorCount: number;
     adminCount: number;
   }> {
-    return of({
-      totalUsers: this.users.length,
-      activeUsers: this.users.filter((u) => u.isActive).length,
-      inactiveUsers: this.users.filter((u) => !u.isActive).length,
-      studentCount: this.users.filter((u) => u.role === "student").length,
-      instructorCount: this.users.filter((u) => u.role === "instructor").length,
-      adminCount: this.users.filter((u) => u.role === "admin").length,
-    });
+    return this.statsSubject.asObservable();
   }
 }

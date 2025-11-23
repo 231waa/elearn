@@ -2,6 +2,14 @@ import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { AuthService } from "../../services/auth.service";
+import {
+  NotificationService,
+  Notification,
+} from "../../services/notification.service";
+import {
+  CompletionService,
+  CourseCompletionEvent,
+} from "../../services/completion.service";
 import { User } from "../../models";
 
 @Component({
@@ -343,6 +351,68 @@ import { User } from "../../models";
           </div>
         </div>
 
+        <!-- Course Completions Section -->
+        <div
+          class="bg-white rounded-xl shadow-sm p-6 mb-8"
+          *ngIf="completionEvents.length > 0"
+        >
+          <h2 class="text-xl font-bold text-gray-900 mb-4">
+            Recent Course Completions 🎓
+          </h2>
+          <div class="space-y-3">
+            <div
+              *ngFor="let event of completionEvents"
+              class="flex items-center gap-4 p-4 border border-green-200 bg-green-50 rounded-lg"
+            >
+              <div
+                class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0"
+              >
+                <span class="text-lg">🎉</span>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium text-gray-900">
+                  {{ event.userName }} completed "{{ event.courseName }}"
+                </p>
+                <p class="text-sm text-gray-600">
+                  Certificate issued • Badge awarded • Notifications sent
+                </p>
+              </div>
+              <span class="text-xs text-gray-500">{{
+                event.completedAt | date: "short"
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Notifications Section -->
+        <div
+          class="bg-white rounded-xl shadow-sm p-6 mb-8"
+          *ngIf="adminNotifications.length > 0"
+        >
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Notifications 🔔</h2>
+          <div class="space-y-3">
+            <div
+              *ngFor="let notification of adminNotifications"
+              class="flex items-center gap-4 p-4 border border-gray-200 rounded-lg"
+            >
+              <div
+                class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0"
+              >
+                <span class="text-lg">{{ notification.icon || "📢" }}</span>
+              </div>
+              <div class="flex-1">
+                <p class="font-medium text-gray-900">
+                  {{ notification.title }}
+                </p>
+                <p class="text-sm text-gray-600">{{ notification.message }}</p>
+              </div>
+              <span class="text-xs text-gray-500">{{
+                notification.createdAt | date: "short"
+              }}</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Recent Activity -->
         <div class="bg-white rounded-xl shadow-sm p-6">
           <h2 class="text-xl font-bold text-gray-900 mb-4">Recent Activity</h2>
@@ -448,10 +518,32 @@ import { User } from "../../models";
 })
 export class AdminDashboardComponent implements OnInit {
   currentUser: User | null = null;
+  completionEvents: CourseCompletionEvent[] = [];
+  adminNotifications: Notification[] = [];
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private completionService: CompletionService,
+    private notificationService: NotificationService,
+  ) {}
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+    this.loadCompletionEvents();
+    this.loadAdminNotifications();
+  }
+
+  private loadCompletionEvents(): void {
+    this.completionService.getCompletionEvents().subscribe((events) => {
+      this.completionEvents = events.slice(0, 5); // Show latest 5
+    });
+  }
+
+  private loadAdminNotifications(): void {
+    this.notificationService
+      .getAdminNotifications()
+      .subscribe((notifications) => {
+        this.adminNotifications = notifications.slice(0, 5); // Show latest 5
+      });
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, BehaviorSubject } from "rxjs";
 import { Enrollment, LessonProgress } from "../models";
 
 @Injectable({
@@ -154,86 +154,30 @@ export class EnrollmentService {
     },
   ];
 
-  constructor() {}
-
-  getEnrollmentsByUserId(userId: string): Observable<Enrollment[]> {
-    const userEnrollments = this.enrollments.filter((e) => e.userId === userId);
-    return of(userEnrollments);
-  }
-
-  getEnrollmentById(enrollmentId: string): Observable<Enrollment | undefined> {
-    return of(this.enrollments.find((e) => e.id === enrollmentId));
-  }
-
-  createEnrollment(userId: string, courseId: string): Observable<Enrollment> {
-    const newEnrollment: Enrollment = {
-      id: `enroll-${Date.now()}`,
-      userId,
-      courseId,
-      enrolledAt: new Date(),
-      progress: 0,
-      status: "active",
-      lessonProgress: [],
-    };
-    this.enrollments.push(newEnrollment);
-    return of(newEnrollment);
-  }
-
-  updateEnrollmentProgress(
-    enrollmentId: string,
-    progress: number,
-    lessonId?: string,
-  ): Observable<Enrollment | undefined> {
-    const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
-    if (!enrollment) {
-      return of(undefined);
-    }
-
-    enrollment.progress = progress;
-
-    if (lessonId) {
-      const lessonProgress = enrollment.lessonProgress.find(
-        (l) => l.lessonId === lessonId,
-      );
-      if (lessonProgress) {
-        lessonProgress.isCompleted = true;
-        lessonProgress.completedAt = new Date();
-      } else {
-        enrollment.lessonProgress.push({
-          lessonId,
-          isCompleted: true,
-          completedAt: new Date(),
-        });
-      }
-    }
-
-    if (progress >= 100) {
-      enrollment.status = "completed";
-      enrollment.completedAt = new Date();
-    }
-
-    return of(enrollment);
-  }
-
-  completeEnrollment(enrollmentId: string): Observable<Enrollment | undefined> {
-    const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
-    if (!enrollment) {
-      return of(undefined);
-    }
-
-    enrollment.progress = 100;
-    enrollment.status = "completed";
-    enrollment.completedAt = new Date();
-    return of(enrollment);
-  }
-
-  getEnrollmentStats(userId: string): Observable<{
+  // BehaviorSubjects for real-time updates
+  private enrollmentsSubject = new BehaviorSubject<Enrollment[]>(
+    this.enrollments,
+  );
+  private enrollmentStatsSubject = new BehaviorSubject<{
     totalEnrolled: number;
     inProgress: number;
     completed: number;
     totalProgress: number;
-  }> {
-    const userEnrollments = this.enrollments.filter((e) => e.userId === userId);
+  }>({
+    totalEnrolled: 0,
+    inProgress: 0,
+    completed: 0,
+    totalProgress: 0,
+  });
+
+  constructor() {
+    this.updateEnrollmentStats("");
+  }
+
+  private updateEnrollmentStats(userId: string): void {
+    const userEnrollments = userId
+      ? this.enrollments.filter((e) => e.userId === userId)
+      : this.enrollments;
     const totalEnrolled = userEnrollments.length;
     const inProgress = userEnrollments.filter(
       (e) => e.status === "active",
@@ -249,7 +193,7 @@ export class EnrollmentService {
           )
         : 0;
 
-    return of({
+    this.enrollmentStatsSubject.next({
       totalEnrolled,
       inProgress,
       completed,
@@ -257,39 +201,202 @@ export class EnrollmentService {
     });
   }
 
+  getEnrollmentsByUserId(userId: string): Observable<Enrollment[]> {
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments.filter(
+        (e) => e.userId === userId,
+      );
+      observer.next(userEnrollments);
+      observer.complete();
+    });
+  }
+
+  getEnrollmentById(enrollmentId: string): Observable<Enrollment | undefined> {
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      observer.next(enrollment);
+      observer.complete();
+    });
+  }
+
+  createEnrollment(userId: string, courseId: string): Observable<Enrollment> {
+    return new Observable((observer) => {
+      const newEnrollment: Enrollment = {
+        id: `enroll-${Date.now()}`,
+        userId,
+        courseId,
+        enrolledAt: new Date(),
+        progress: 0,
+        status: "active",
+        lessonProgress: [],
+      };
+      this.enrollments.push(newEnrollment);
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(userId);
+      observer.next(newEnrollment);
+      observer.complete();
+    });
+  }
+
+  updateEnrollmentProgress(
+    enrollmentId: string,
+    progress: number,
+    lessonId?: string,
+  ): Observable<Enrollment | undefined> {
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      if (!enrollment) {
+        observer.next(undefined);
+        observer.complete();
+        return;
+      }
+
+      enrollment.progress = progress;
+
+      if (lessonId) {
+        const lessonProgress = enrollment.lessonProgress.find(
+          (l) => l.lessonId === lessonId,
+        );
+        if (lessonProgress) {
+          lessonProgress.isCompleted = true;
+          lessonProgress.completedAt = new Date();
+        } else {
+          enrollment.lessonProgress.push({
+            lessonId,
+            isCompleted: true,
+            completedAt: new Date(),
+          });
+        }
+      }
+
+      if (progress >= 100) {
+        enrollment.status = "completed";
+        enrollment.completedAt = new Date();
+      }
+
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(enrollment.userId);
+
+      observer.next(enrollment);
+      observer.complete();
+    });
+  }
+
+  completeEnrollment(enrollmentId: string): Observable<Enrollment | undefined> {
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      if (!enrollment) {
+        observer.next(undefined);
+        observer.complete();
+        return;
+      }
+
+      enrollment.progress = 100;
+      enrollment.status = "completed";
+      enrollment.completedAt = new Date();
+
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(enrollment.userId);
+
+      observer.next(enrollment);
+      observer.complete();
+    });
+  }
+
+  getEnrollmentStats(userId: string): Observable<{
+    totalEnrolled: number;
+    inProgress: number;
+    completed: number;
+    totalProgress: number;
+  }> {
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments.filter(
+        (e) => e.userId === userId,
+      );
+      const totalEnrolled = userEnrollments.length;
+      const inProgress = userEnrollments.filter(
+        (e) => e.status === "active",
+      ).length;
+      const completed = userEnrollments.filter(
+        (e) => e.status === "completed",
+      ).length;
+      const totalProgress =
+        totalEnrolled > 0
+          ? Math.round(
+              userEnrollments.reduce((sum, e) => sum + e.progress, 0) /
+                totalEnrolled,
+            )
+          : 0;
+
+      observer.next({
+        totalEnrolled,
+        inProgress,
+        completed,
+        totalProgress,
+      });
+      observer.complete();
+    });
+  }
+
   getContinueLearningCourses(
     userId: string,
     limit: number = 5,
   ): Observable<Enrollment[]> {
-    const userEnrollments = this.enrollments
-      .filter((e) => e.userId === userId && e.status === "active")
-      .sort((a, b) => {
-        const aLastAccessed =
-          a.lessonProgress.length > 0
-            ? Math.max(
-                ...a.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
-              )
-            : 0;
-        const bLastAccessed =
-          b.lessonProgress.length > 0
-            ? Math.max(
-                ...b.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
-              )
-            : 0;
-        return bLastAccessed - aLastAccessed;
-      })
-      .slice(0, limit);
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments
+        .filter((e) => e.userId === userId && e.status === "active")
+        .sort((a, b) => {
+          const aLastAccessed =
+            a.lessonProgress.length > 0
+              ? Math.max(
+                  ...a.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
+                )
+              : 0;
+          const bLastAccessed =
+            b.lessonProgress.length > 0
+              ? Math.max(
+                  ...b.lessonProgress.map((l) => l.completedAt?.getTime() || 0),
+                )
+              : 0;
+          return bLastAccessed - aLastAccessed;
+        })
+        .slice(0, limit);
 
-    return of(userEnrollments);
+      observer.next(userEnrollments);
+      observer.complete();
+    });
   }
 
   isUserEnrolledInCourse(
     userId: string,
     courseId: string,
   ): Observable<boolean> {
-    const isEnrolled = this.enrollments.some(
-      (e) => e.userId === userId && e.courseId === courseId,
-    );
-    return of(isEnrolled);
+    return new Observable((observer) => {
+      const isEnrolled = this.enrollments.some(
+        (e) => e.userId === userId && e.courseId === courseId,
+      );
+      observer.next(isEnrolled);
+      observer.complete();
+    });
+  }
+
+  completeEnrollmentForCourse(
+    userId: string,
+    courseId: string,
+  ): Observable<Enrollment | undefined> {
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find(
+        (e) => e.userId === userId && e.courseId === courseId,
+      );
+      if (enrollment) {
+        enrollment.progress = 100;
+        enrollment.status = "completed";
+        enrollment.completedAt = new Date();
+        this.enrollmentsSubject.next([...this.enrollments]);
+        this.updateEnrollmentStats(userId);
+      }
+      observer.next(enrollment);
+      observer.complete();
+    });
   }
 }

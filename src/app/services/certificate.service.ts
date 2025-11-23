@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, BehaviorSubject } from "rxjs";
 import { Certificate, CertificateTemplate, CertificateField } from "../models";
 
 @Injectable({
@@ -103,105 +103,30 @@ export class CertificateService {
     },
   ];
 
-  getCertificates(): Observable<Certificate[]> {
-    return of(this.certificates);
-  }
-
-  getCertificateById(id: string): Observable<Certificate | undefined> {
-    return of(this.certificates.find((cert) => cert.id === id));
-  }
-
-  getCertificatesByUser(userId: string): Observable<Certificate[]> {
-    return of(this.certificates.filter((cert) => cert.userId === userId));
-  }
-
-  getCertificatesByUserId(userId: string): Observable<Certificate[]> {
-    return of(this.certificates.filter((cert) => cert.userId === userId));
-  }
-
-  getCertificatesByCourse(courseId: string): Observable<Certificate[]> {
-    return of(this.certificates.filter((cert) => cert.courseId === courseId));
-  }
-
-  addCertificate(
-    certificate: Omit<Certificate, "id" | "issuedAt">,
-  ): Observable<Certificate> {
-    const newCertificate: Certificate = {
-      ...certificate,
-      id: Date.now().toString(),
-      issuedAt: new Date(),
-    };
-    this.certificates.push(newCertificate);
-    return of(newCertificate);
-  }
-
-  updateCertificate(
-    id: string,
-    updates: Partial<Certificate>,
-  ): Observable<Certificate | undefined> {
-    const certIndex = this.certificates.findIndex((cert) => cert.id === id);
-    if (certIndex > -1) {
-      this.certificates[certIndex] = {
-        ...this.certificates[certIndex],
-        ...updates,
-      };
-      return of(this.certificates[certIndex]);
-    }
-    return of(undefined);
-  }
-
-  deleteCertificate(id: string): Observable<boolean> {
-    const initialLength = this.certificates.length;
-    this.certificates = this.certificates.filter((cert) => cert.id !== id);
-    return of(this.certificates.length < initialLength);
-  }
-
-  getTemplates(): Observable<CertificateTemplate[]> {
-    return of(this.templates);
-  }
-
-  getTemplateById(id: string): Observable<CertificateTemplate | undefined> {
-    return of(this.templates.find((template) => template.id === id));
-  }
-
-  addTemplate(
-    template: Omit<CertificateTemplate, "id">,
-  ): Observable<CertificateTemplate> {
-    const newTemplate: CertificateTemplate = {
-      ...template,
-      id: Date.now().toString(),
-    };
-    this.templates.push(newTemplate);
-    return of(newTemplate);
-  }
-
-  updateTemplate(
-    id: string,
-    updates: Partial<CertificateTemplate>,
-  ): Observable<CertificateTemplate | undefined> {
-    const templateIndex = this.templates.findIndex((t) => t.id === id);
-    if (templateIndex > -1) {
-      this.templates[templateIndex] = {
-        ...this.templates[templateIndex],
-        ...updates,
-      };
-      return of(this.templates[templateIndex]);
-    }
-    return of(undefined);
-  }
-
-  deleteTemplate(id: string): Observable<boolean> {
-    const initialLength = this.templates.length;
-    this.templates = this.templates.filter((t) => t.id !== id);
-    return of(this.templates.length < initialLength);
-  }
-
-  getStats(): Observable<{
+  // BehaviorSubjects for real-time updates
+  private certificatesSubject = new BehaviorSubject<Certificate[]>(
+    this.certificates,
+  );
+  private templatesSubject = new BehaviorSubject<CertificateTemplate[]>(
+    this.templates,
+  );
+  private statsSubject = new BehaviorSubject<{
     totalCertificates: number;
     totalTemplates: number;
     certificatesIssuedThisMonth: number;
     averageCertificatesPerCourse: number;
-  }> {
+  }>({
+    totalCertificates: 0,
+    totalTemplates: 0,
+    certificatesIssuedThisMonth: 0,
+    averageCertificatesPerCourse: 0,
+  });
+
+  constructor() {
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
     const totalCertificates = this.certificates.length;
     const totalTemplates = this.templates.length;
     const thisMonth = new Date();
@@ -214,11 +139,175 @@ export class CertificateService {
     const averageCertificatesPerCourse =
       uniqueCourses > 0 ? totalCertificates / uniqueCourses : 0;
 
-    return of({
+    this.statsSubject.next({
       totalCertificates,
       totalTemplates,
       certificatesIssuedThisMonth,
       averageCertificatesPerCourse,
     });
+  }
+
+  getCertificates(): Observable<Certificate[]> {
+    return this.certificatesSubject.asObservable();
+  }
+
+  getCertificateById(id: string): Observable<Certificate | undefined> {
+    return new Observable((observer) => {
+      const cert = this.certificates.find((cert) => cert.id === id);
+      observer.next(cert);
+      observer.complete();
+    });
+  }
+
+  getCertificatesByUser(userId: string): Observable<Certificate[]> {
+    return new Observable((observer) => {
+      const certs = this.certificates.filter((cert) => cert.userId === userId);
+      observer.next(certs);
+      observer.complete();
+    });
+  }
+
+  getCertificatesByUserId(userId: string): Observable<Certificate[]> {
+    return new Observable((observer) => {
+      const certs = this.certificates.filter((cert) => cert.userId === userId);
+      observer.next(certs);
+      observer.complete();
+    });
+  }
+
+  getCertificatesByCourse(courseId: string): Observable<Certificate[]> {
+    return new Observable((observer) => {
+      const certs = this.certificates.filter(
+        (cert) => cert.courseId === courseId,
+      );
+      observer.next(certs);
+      observer.complete();
+    });
+  }
+
+  addCertificate(
+    certificate: Omit<Certificate, "id" | "issuedAt">,
+  ): Observable<Certificate> {
+    return new Observable((observer) => {
+      const newCertificate: Certificate = {
+        ...certificate,
+        id: Date.now().toString(),
+        issuedAt: new Date(),
+      };
+      this.certificates.push(newCertificate);
+      this.certificatesSubject.next([...this.certificates]);
+      this.updateStatsSubject();
+      observer.next(newCertificate);
+      observer.complete();
+    });
+  }
+
+  updateCertificate(
+    id: string,
+    updates: Partial<Certificate>,
+  ): Observable<Certificate | undefined> {
+    return new Observable((observer) => {
+      const certIndex = this.certificates.findIndex((cert) => cert.id === id);
+      if (certIndex > -1) {
+        this.certificates[certIndex] = {
+          ...this.certificates[certIndex],
+          ...updates,
+        };
+        this.certificatesSubject.next([...this.certificates]);
+        this.updateStatsSubject();
+        observer.next(this.certificates[certIndex]);
+      } else {
+        observer.next(undefined);
+      }
+      observer.complete();
+    });
+  }
+
+  deleteCertificate(id: string): Observable<boolean> {
+    return new Observable((observer) => {
+      const initialLength = this.certificates.length;
+      this.certificates = this.certificates.filter((cert) => cert.id !== id);
+      if (this.certificates.length < initialLength) {
+        this.certificatesSubject.next([...this.certificates]);
+        this.updateStatsSubject();
+        observer.next(true);
+      } else {
+        observer.next(false);
+      }
+      observer.complete();
+    });
+  }
+
+  getTemplates(): Observable<CertificateTemplate[]> {
+    return this.templatesSubject.asObservable();
+  }
+
+  getTemplateById(id: string): Observable<CertificateTemplate | undefined> {
+    return new Observable((observer) => {
+      const template = this.templates.find((template) => template.id === id);
+      observer.next(template);
+      observer.complete();
+    });
+  }
+
+  addTemplate(
+    template: Omit<CertificateTemplate, "id">,
+  ): Observable<CertificateTemplate> {
+    return new Observable((observer) => {
+      const newTemplate: CertificateTemplate = {
+        ...template,
+        id: Date.now().toString(),
+      };
+      this.templates.push(newTemplate);
+      this.templatesSubject.next([...this.templates]);
+      this.updateStatsSubject();
+      observer.next(newTemplate);
+      observer.complete();
+    });
+  }
+
+  updateTemplate(
+    id: string,
+    updates: Partial<CertificateTemplate>,
+  ): Observable<CertificateTemplate | undefined> {
+    return new Observable((observer) => {
+      const templateIndex = this.templates.findIndex((t) => t.id === id);
+      if (templateIndex > -1) {
+        this.templates[templateIndex] = {
+          ...this.templates[templateIndex],
+          ...updates,
+        };
+        this.templatesSubject.next([...this.templates]);
+        this.updateStatsSubject();
+        observer.next(this.templates[templateIndex]);
+      } else {
+        observer.next(undefined);
+      }
+      observer.complete();
+    });
+  }
+
+  deleteTemplate(id: string): Observable<boolean> {
+    return new Observable((observer) => {
+      const initialLength = this.templates.length;
+      this.templates = this.templates.filter((t) => t.id !== id);
+      if (this.templates.length < initialLength) {
+        this.templatesSubject.next([...this.templates]);
+        this.updateStatsSubject();
+        observer.next(true);
+      } else {
+        observer.next(false);
+      }
+      observer.complete();
+    });
+  }
+
+  getStats(): Observable<{
+    totalCertificates: number;
+    totalTemplates: number;
+    certificatesIssuedThisMonth: number;
+    averageCertificatesPerCourse: number;
+  }> {
+    return this.statsSubject.asObservable();
   }
 }
