@@ -580,6 +580,14 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
       (submit)="handleFormSubmit($event)"
     ></app-course-form-modal>
 
+    <!-- Course Quizzes Modal -->
+    <app-course-quizzes-modal
+      [isOpen]="showQuizzesModal"
+      [course]="selectedCourseForQuizzes"
+      (close)="closeQuizzesModal()"
+      (updated)="onQuizzesUpdated()"
+    ></app-course-quizzes-modal>
+
     <!-- Success Toast -->
     <div
       *ngIf="showSuccessToast"
