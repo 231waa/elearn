@@ -437,6 +437,10 @@ export class CoursesService {
       if (!course.quizIds.includes(quizId)) {
         course.quizIds.push(quizId);
         this.saveCoursesToStorage();
+
+        // Emit updated courses to all subscribers
+        this.coursesSubject.next([...this.courses]);
+
         return of(true);
       }
       return of(true);
