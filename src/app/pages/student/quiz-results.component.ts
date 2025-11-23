@@ -151,6 +151,25 @@ import { AuthService } from "../../services/auth.service";
             </div>
           </div>
 
+          <!-- Completion Toast -->
+          <div
+            *ngIf="courseCompleted && result.isPassed"
+            class="px-8 py-6 border-t border-gray-200 bg-gradient-to-r from-green-50 to-blue-50"
+          >
+            <div class="flex items-center gap-4">
+              <div class="text-4xl">🎓</div>
+              <div>
+                <h3 class="font-bold text-green-700 text-lg">
+                  Course Completed! 🎉
+                </h3>
+                <p class="text-green-600">
+                  You've completed all quizzes for this course! A certificate has
+                  been generated and a badge has been awarded.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <!-- Actions -->
           <div class="px-8 py-8 border-t border-gray-200 flex flex-wrap gap-4">
             <button
@@ -167,11 +186,18 @@ import { AuthService } from "../../services/auth.service";
               Back to Course
             </button>
             <button
-              *ngIf="result.isPassed"
+              *ngIf="result.isPassed && !courseCompleted"
               (click)="goToNextModule()"
               class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold ml-auto"
             >
               Continue Learning →
+            </button>
+            <button
+              *ngIf="courseCompleted && result.isPassed"
+              (click)="goToDashboard()"
+              class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold ml-auto"
+            >
+              View Dashboard →
             </button>
           </div>
         </div>
