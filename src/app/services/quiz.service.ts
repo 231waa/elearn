@@ -595,13 +595,26 @@ export class QuizService {
   updateQuiz(id: string, updates: Partial<Quiz>): Observable<Quiz | undefined> {
     const quizIndex = this.quizzes.findIndex((quiz) => quiz.id === id);
     if (quizIndex > -1) {
-      this.quizzes[quizIndex] = {
-        ...this.quizzes[quizIndex],
+      const oldQuiz = this.quizzes[quizIndex];
+      const newQuiz = {
+        ...oldQuiz,
         ...updates,
         updatedAt: new Date(),
       };
+
+      // Handle course linkage changes
+      if (updates.courseId !== undefined && updates.courseId !== oldQuiz.courseId) {
+        if (oldQuiz.courseId) {
+          this.coursesService.removeQuizFromCourse(oldQuiz.courseId, id).subscribe();
+        }
+        if (updates.courseId) {
+          this.coursesService.addQuizToCourse(updates.courseId, id).subscribe();
+        }
+      }
+
+      this.quizzes[quizIndex] = newQuiz;
       this.saveQuizzesToStorage();
-      return of(this.quizzes[quizIndex]);
+      return of(newQuiz);
     }
     return of(undefined);
   }
