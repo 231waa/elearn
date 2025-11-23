@@ -103,8 +103,52 @@ export class CertificateService {
     },
   ];
 
+  // BehaviorSubjects for real-time updates
+  private certificatesSubject = new BehaviorSubject<Certificate[]>(
+    this.certificates,
+  );
+  private templatesSubject = new BehaviorSubject<CertificateTemplate[]>(
+    this.templates,
+  );
+  private statsSubject = new BehaviorSubject<{
+    totalCertificates: number;
+    totalTemplates: number;
+    certificatesIssuedThisMonth: number;
+    averageCertificatesPerCourse: number;
+  }>({
+    totalCertificates: 0,
+    totalTemplates: 0,
+    certificatesIssuedThisMonth: 0,
+    averageCertificatesPerCourse: 0,
+  });
+
+  constructor() {
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const totalCertificates = this.certificates.length;
+    const totalTemplates = this.templates.length;
+    const thisMonth = new Date();
+    thisMonth.setMonth(thisMonth.getMonth() - 1);
+    const certificatesIssuedThisMonth = this.certificates.filter(
+      (cert) => cert.issuedAt > thisMonth,
+    ).length;
+    const uniqueCourses = new Set(this.certificates.map((c) => c.courseId))
+      .size;
+    const averageCertificatesPerCourse =
+      uniqueCourses > 0 ? totalCertificates / uniqueCourses : 0;
+
+    this.statsSubject.next({
+      totalCertificates,
+      totalTemplates,
+      certificatesIssuedThisMonth,
+      averageCertificatesPerCourse,
+    });
+  }
+
   getCertificates(): Observable<Certificate[]> {
-    return of(this.certificates);
+    return this.certificatesSubject.asObservable();
   }
 
   getCertificateById(id: string): Observable<Certificate | undefined> {
