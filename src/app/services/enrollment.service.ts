@@ -220,17 +220,22 @@ export class EnrollmentService {
   }
 
   createEnrollment(userId: string, courseId: string): Observable<Enrollment> {
-    const newEnrollment: Enrollment = {
-      id: `enroll-${Date.now()}`,
-      userId,
-      courseId,
-      enrolledAt: new Date(),
-      progress: 0,
-      status: "active",
-      lessonProgress: [],
-    };
-    this.enrollments.push(newEnrollment);
-    return of(newEnrollment);
+    return new Observable((observer) => {
+      const newEnrollment: Enrollment = {
+        id: `enroll-${Date.now()}`,
+        userId,
+        courseId,
+        enrolledAt: new Date(),
+        progress: 0,
+        status: "active",
+        lessonProgress: [],
+      };
+      this.enrollments.push(newEnrollment);
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(userId);
+      observer.next(newEnrollment);
+      observer.complete();
+    });
   }
 
   updateEnrollmentProgress(
