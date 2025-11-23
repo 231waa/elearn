@@ -168,23 +168,33 @@ export class UsersService {
   }
 
   getUserById(id: string): Observable<User | undefined> {
-    return of(this.users.find((user) => user.id === id));
+    return new Observable((observer) => {
+      const user = this.users.find((user) => user.id === id);
+      observer.next(user);
+      observer.complete();
+    });
   }
 
   searchUsers(query: string): Observable<User[]> {
-    const lowercaseQuery = query.toLowerCase();
-    return of(
-      this.users.filter(
+    return new Observable((observer) => {
+      const lowercaseQuery = query.toLowerCase();
+      const results = this.users.filter(
         (user) =>
           user.firstName.toLowerCase().includes(lowercaseQuery) ||
           user.lastName.toLowerCase().includes(lowercaseQuery) ||
           user.email.toLowerCase().includes(lowercaseQuery),
-      ),
-    );
+      );
+      observer.next(results);
+      observer.complete();
+    });
   }
 
   getUsersByRole(role: string): Observable<User[]> {
-    return of(this.users.filter((user) => user.role === role));
+    return new Observable((observer) => {
+      const results = this.users.filter((user) => user.role === role);
+      observer.next(results);
+      observer.complete();
+    });
   }
 
   toggleUserStatus(userId: string): Observable<User | null> {
