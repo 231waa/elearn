@@ -230,6 +230,11 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
                   <th
                     class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
                   >
+                    Quizzes
+                  </th>
+                  <th
+                    class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
+                  >
                     Actions
                   </th>
                 </tr>
