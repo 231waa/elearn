@@ -482,7 +482,7 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
 
                   <!-- Metadata -->
                   <div
-                    class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b border-gray-200"
+                    class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4 pb-4 border-b border-gray-200"
                   >
                     <div>
                       <p class="text-gray-600 text-xs font-medium">Category</p>
@@ -506,6 +506,12 @@ import { CourseQuizzesModalComponent } from "../../components/course-quizzes-mod
                           {{ course.rating || 0 | number: "1.1-1" }}
                         </span>
                       </div>
+                    </div>
+                    <div>
+                      <p class="text-gray-600 text-xs font-medium">Quizzes</p>
+                      <p class="text-gray-900 text-sm font-semibold mt-1">
+                        {{ course.quizIds?.length || 0 }}
+                      </p>
                     </div>
                     <div>
                       <p class="text-gray-600 text-xs font-medium">Updated</p>
