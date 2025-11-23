@@ -716,6 +716,10 @@ export class QuizService {
     if (quiz) {
       quiz.questions.push(newQuestion);
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
     }
     return of(newQuestion);
   }
