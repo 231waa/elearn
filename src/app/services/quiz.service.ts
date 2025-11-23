@@ -593,7 +593,7 @@ export class QuizService {
   }
 
   getQuizzes(): Observable<Quiz[]> {
-    return of(this.quizzes);
+    return this.quizzesSubject.asObservable();
   }
 
   getQuizById(id: string): Observable<Quiz | undefined> {
