@@ -290,4 +290,8 @@ export class QuizResultsComponent implements OnInit {
   goToNextModule(): void {
     this.router.navigate(["/student/dashboard"]);
   }
+
+  goToDashboard(): void {
+    this.router.navigate(["/student/dashboard"]);
+  }
 }
