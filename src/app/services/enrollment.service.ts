@@ -202,12 +202,21 @@ export class EnrollmentService {
   }
 
   getEnrollmentsByUserId(userId: string): Observable<Enrollment[]> {
-    const userEnrollments = this.enrollments.filter((e) => e.userId === userId);
-    return of(userEnrollments);
+    return new Observable((observer) => {
+      const userEnrollments = this.enrollments.filter(
+        (e) => e.userId === userId,
+      );
+      observer.next(userEnrollments);
+      observer.complete();
+    });
   }
 
   getEnrollmentById(enrollmentId: string): Observable<Enrollment | undefined> {
-    return of(this.enrollments.find((e) => e.id === enrollmentId));
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      observer.next(enrollment);
+      observer.complete();
+    });
   }
 
   createEnrollment(userId: string, courseId: string): Observable<Enrollment> {
