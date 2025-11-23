@@ -589,6 +589,11 @@ export class QuizService {
     };
     this.quizzes.push(newQuiz);
     this.saveQuizzesToStorage();
+
+    if (newQuiz.courseId) {
+      this.coursesService.addQuizToCourse(newQuiz.courseId, newQuiz.id).subscribe();
+    }
+
     return of(newQuiz);
   }
 
