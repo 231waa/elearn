@@ -512,10 +512,34 @@ import { User } from "../../models";
 })
 export class AdminDashboardComponent implements OnInit {
   currentUser: User | null = null;
+  completionEvents: CourseCompletionEvent[] = [];
+  adminNotifications: Notification[] = [];
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private completionService: CompletionService,
+    private notificationService: NotificationService,
+  ) {}
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+    this.loadCompletionEvents();
+    this.loadAdminNotifications();
+  }
+
+  private loadCompletionEvents(): void {
+    this.completionService
+      .getCompletionEvents()
+      .subscribe((events) => {
+        this.completionEvents = events.slice(0, 5); // Show latest 5
+      });
+  }
+
+  private loadAdminNotifications(): void {
+    this.notificationService
+      .getAdminNotifications()
+      .subscribe((notifications) => {
+        this.adminNotifications = notifications.slice(0, 5); // Show latest 5
+      });
   }
 }
