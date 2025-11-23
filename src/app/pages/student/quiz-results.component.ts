@@ -222,10 +222,14 @@ import { AuthService } from "../../services/auth.service";
 })
 export class QuizResultsComponent implements OnInit {
   result: QuizResult | null = null;
+  courseCompleted = false;
+  isCheckingCompletion = false;
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private completionService: CompletionService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -236,7 +240,40 @@ export class QuizResultsComponent implements OnInit {
     }
     if (!this.result) {
       this.router.navigate(["/student/dashboard"]);
+      return;
     }
+
+    // Check for course completion if quiz was passed
+    if (this.result.isPassed) {
+      this.checkAndHandleCourseCompletion();
+    }
+  }
+
+  private checkAndHandleCourseCompletion(): void {
+    this.isCheckingCompletion = true;
+    const courseId = this.route.snapshot.params["courseId"];
+    const currentUser = this.authService.getCurrentUser();
+
+    if (!currentUser || !courseId) {
+      this.isCheckingCompletion = false;
+      return;
+    }
+
+    this.completionService
+      .hasCompletedAllQuizzes(currentUser.id, courseId)
+      .subscribe((allCompleted) => {
+        if (allCompleted) {
+          // Trigger course completion flow
+          this.completionService
+            .completeCourse(currentUser.id, courseId)
+            .subscribe(() => {
+              this.courseCompleted = true;
+              this.isCheckingCompletion = false;
+            });
+        } else {
+          this.isCheckingCompletion = false;
+        }
+      });
   }
 
   retakeQuiz(): void {
