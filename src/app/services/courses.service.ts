@@ -1,11 +1,30 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, of, BehaviorSubject } from "rxjs";
 import { Course, Category } from "../models";
 
 @Injectable({
   providedIn: "root",
 })
 export class CoursesService {
+  private readonly STORAGE_KEY_COURSES = "quiz_app_courses";
+
+  // BehaviorSubjects for real-time updates
+  private coursesSubject = new BehaviorSubject<Course[]>([]);
+  private categoriesSubject = new BehaviorSubject<Category[]>([]);
+  private statsSubject = new BehaviorSubject<{
+    totalCourses: number;
+    publishedCourses: number;
+    unpublishedCourses: number;
+    totalEnrollments: number;
+    averageRating: number;
+  }>({
+    totalCourses: 0,
+    publishedCourses: 0,
+    unpublishedCourses: 0,
+    totalEnrollments: 0,
+    averageRating: 0,
+  });
+
   private categories: Category[] = [
     {
       id: "1",
@@ -55,6 +74,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["1"],
       enrollmentCount: 1250,
       rating: 4.8,
     },
@@ -73,6 +93,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["2"],
       enrollmentCount: 2150,
       rating: 4.7,
     },
@@ -91,6 +112,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["3"],
       enrollmentCount: 3400,
       rating: 4.9,
     },
@@ -109,6 +131,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 75 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["4"],
       enrollmentCount: 890,
       rating: 4.6,
     },
@@ -127,6 +150,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["5"],
       enrollmentCount: 645,
       rating: 4.5,
     },
@@ -149,6 +173,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["6"],
       enrollmentCount: 1680,
       rating: 4.8,
     },
@@ -167,6 +192,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["7"],
       enrollmentCount: 2340,
       rating: 4.4,
     },
@@ -185,6 +211,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 55 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["8"],
       enrollmentCount: 1920,
       rating: 4.7,
     },
@@ -203,6 +230,7 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 65 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["9"],
       enrollmentCount: 1100,
       rating: 4.6,
     },
@@ -221,13 +249,72 @@ export class CoursesService {
       createdAt: new Date(Date.now() - 40 * 24 * 60 * 60 * 1000),
       updatedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
       modules: [],
+      quizIds: ["10"],
       enrollmentCount: 1450,
       rating: 4.7,
     },
   ];
 
+  constructor() {
+    this.courses = this.loadCoursesFromStorage();
+
+    // Initialize subjects with loaded data
+    this.coursesSubject.next(this.courses);
+    this.categoriesSubject.next(this.categories);
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalCourses: this.courses.length,
+      publishedCourses: this.courses.filter((c) => c.isPublished).length,
+      unpublishedCourses: this.courses.filter((c) => !c.isPublished).length,
+      totalEnrollments: this.courses.reduce(
+        (sum, c) => sum + (c.enrollmentCount || 0),
+        0,
+      ),
+      averageRating:
+        this.courses.length > 0
+          ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) /
+            this.courses.length
+          : 0,
+    };
+    this.statsSubject.next(stats);
+  }
+
+  private loadCoursesFromStorage(): Course[] {
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY_COURSES);
+      if (stored) {
+        const courses = JSON.parse(stored) as Course[];
+        courses.forEach((course) => {
+          course.createdAt = new Date(course.createdAt);
+          course.updatedAt = new Date(course.updatedAt);
+          if (!course.quizIds) {
+            course.quizIds = [];
+          }
+        });
+        return courses;
+      }
+    } catch (error) {
+      console.error("Error loading courses from storage:", error);
+    }
+    return this.courses;
+  }
+
+  private saveCoursesToStorage(): void {
+    try {
+      localStorage.setItem(
+        this.STORAGE_KEY_COURSES,
+        JSON.stringify(this.courses),
+      );
+    } catch (error) {
+      console.error("Error saving courses to storage:", error);
+    }
+  }
+
   getCourses(): Observable<Course[]> {
-    return of(this.courses);
+    return this.coursesSubject.asObservable();
   }
 
   getCourseById(id: string): Observable<Course | undefined> {
@@ -260,7 +347,7 @@ export class CoursesService {
   }
 
   getCategories(): Observable<Category[]> {
-    return of(this.categories);
+    return this.categoriesSubject.asObservable();
   }
 
   getPopularCourses(limit: number = 5): Observable<Course[]> {
@@ -287,8 +374,15 @@ export class CoursesService {
       id: Date.now().toString(),
       createdAt: new Date(),
       updatedAt: new Date(),
+      quizIds: course.quizIds || [],
     };
     this.courses.push(newCourse);
+    this.saveCoursesToStorage();
+
+    // Emit updated courses to all subscribers
+    this.coursesSubject.next([...this.courses]);
+    this.updateStatsSubject();
+
     return of(newCourse);
   }
 
@@ -303,6 +397,12 @@ export class CoursesService {
         ...updates,
         updatedAt: new Date(),
       };
+      this.saveCoursesToStorage();
+
+      // Emit updated courses to all subscribers
+      this.coursesSubject.next([...this.courses]);
+      this.updateStatsSubject();
+
       return of(this.courses[courseIndex]);
     }
     return of(undefined);
@@ -311,6 +411,13 @@ export class CoursesService {
   deleteCourse(id: string): Observable<boolean> {
     const initialLength = this.courses.length;
     this.courses = this.courses.filter((course) => course.id !== id);
+    if (this.courses.length < initialLength) {
+      this.saveCoursesToStorage();
+
+      // Emit updated courses to all subscribers
+      this.coursesSubject.next([...this.courses]);
+      this.updateStatsSubject();
+    }
     return of(this.courses.length < initialLength);
   }
 
@@ -321,25 +428,57 @@ export class CoursesService {
     totalEnrollments: number;
     averageRating: number;
   }> {
-    const totalCourses = this.courses.length;
-    const publishedCourses = this.courses.filter((c) => c.isPublished).length;
-    const unpublishedCourses = totalCourses - publishedCourses;
-    const totalEnrollments = this.courses.reduce(
-      (sum, c) => sum + (c.enrollmentCount || 0),
-      0,
-    );
-    const averageRating =
-      this.courses.length > 0
-        ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) /
-          this.courses.length
-        : 0;
+    return this.statsSubject.asObservable();
+  }
 
-    return of({
-      totalCourses,
-      publishedCourses,
-      unpublishedCourses,
-      totalEnrollments,
-      averageRating,
-    });
+  addQuizToCourse(courseId: string, quizId: string): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course) {
+      if (!course.quizIds) {
+        course.quizIds = [];
+      }
+      if (!course.quizIds.includes(quizId)) {
+        course.quizIds.push(quizId);
+        this.saveCoursesToStorage();
+
+        // Emit updated courses to all subscribers
+        this.coursesSubject.next([...this.courses]);
+
+        return of(true);
+      }
+      return of(true);
+    }
+    return of(false);
+  }
+
+  removeQuizFromCourse(courseId: string, quizId: string): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course && course.quizIds) {
+      const initialLength = course.quizIds.length;
+      course.quizIds = course.quizIds.filter((id) => id !== quizId);
+      if (course.quizIds.length < initialLength) {
+        this.saveCoursesToStorage();
+        return of(true);
+      }
+    }
+    return of(false);
+  }
+
+  getQuizzesForCourse(courseId: string): Observable<string[]> {
+    const course = this.courses.find((c) => c.id === courseId);
+    return of(course?.quizIds || []);
+  }
+
+  updateCourseQuizzes(
+    courseId: string,
+    quizIds: string[],
+  ): Observable<boolean> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (course) {
+      course.quizIds = quizIds;
+      this.saveCoursesToStorage();
+      return of(true);
+    }
+    return of(false);
   }
 }

@@ -6,11 +6,18 @@ import { CoursesService } from "../../services/courses.service";
 import { QuizService } from "../../services/quiz.service";
 import { Course, Quiz } from "../../models";
 import { CourseFormModalComponent } from "../../components/course-form-modal.component";
+import { CourseQuizzesModalComponent } from "../../components/course-quizzes-modal.component";
 
 @Component({
   selector: "app-admin-courses",
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, CourseFormModalComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    CourseFormModalComponent,
+    CourseQuizzesModalComponent,
+  ],
   template: `
     <div class="min-h-screen bg-gray-50">
       <!-- Header -->
@@ -229,6 +236,11 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                   <th
                     class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
                   >
+                    Quizzes
+                  </th>
+                  <th
+                    class="px-6 py-4 text-left text-sm font-semibold text-gray-900"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -319,9 +331,33 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                     </div>
                   </td>
 
+                  <!-- Quizzes -->
+                  <td class="px-6 py-4 text-sm">
+                    <span
+                      [ngClass]="{
+                        'bg-purple-100 text-purple-700':
+                          (course.quizIds?.length || 0) > 0,
+                        'bg-gray-100 text-gray-700':
+                          (course.quizIds?.length || 0) === 0,
+                      }"
+                      class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                    >
+                      {{ course.quizIds?.length || 0 }} quiz{{
+                        (course.quizIds?.length || 0) !== 1 ? "zes" : ""
+                      }}
+                    </span>
+                  </td>
+
                   <!-- Actions -->
                   <td class="px-6 py-4 text-sm">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button
+                        (click)="manageQuizzes(course)"
+                        class="px-3 py-1.5 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded font-medium transition-colors text-xs whitespace-nowrap"
+                        title="Manage quizzes for this course"
+                      >
+                        ❓ Quizzes
+                      </button>
                       <button
                         (click)="editCourse(course)"
                         class="px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded font-medium transition-colors text-xs"
@@ -456,7 +492,7 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
 
                   <!-- Metadata -->
                   <div
-                    class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b border-gray-200"
+                    class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4 pb-4 border-b border-gray-200"
                   >
                     <div>
                       <p class="text-gray-600 text-xs font-medium">Category</p>
@@ -482,6 +518,12 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
                       </div>
                     </div>
                     <div>
+                      <p class="text-gray-600 text-xs font-medium">Quizzes</p>
+                      <p class="text-gray-900 text-sm font-semibold mt-1">
+                        {{ course.quizIds?.length || 0 }}
+                      </p>
+                    </div>
+                    <div>
                       <p class="text-gray-600 text-xs font-medium">Updated</p>
                       <p class="text-gray-900 text-sm font-semibold mt-1">
                         {{ course.updatedAt | date: "short" }}
@@ -491,6 +533,13 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
 
                   <!-- Actions -->
                   <div class="flex flex-wrap gap-2">
+                    <button
+                      (click)="manageQuizzes(course)"
+                      class="px-4 py-2 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded font-medium transition-colors text-sm"
+                      title="Manage quizzes for this course"
+                    >
+                      ❓ Quizzes
+                    </button>
                     <button
                       (click)="editCourse(course)"
                       class="px-4 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded font-medium transition-colors text-sm"
@@ -564,6 +613,14 @@ import { CourseFormModalComponent } from "../../components/course-form-modal.com
       (close)="closeFormModal()"
       (submit)="handleFormSubmit($event)"
     ></app-course-form-modal>
+
+    <!-- Course Quizzes Modal -->
+    <app-course-quizzes-modal
+      [isOpen]="showQuizzesModal"
+      [course]="selectedCourseForQuizzes"
+      (close)="closeQuizzesModal()"
+      (updated)="onQuizzesUpdated()"
+    ></app-course-quizzes-modal>
 
     <!-- Success Toast -->
     <div
@@ -652,6 +709,10 @@ export class AdminCoursesComponent implements OnInit {
   // Form Modal
   showFormModal = false;
   selectedCourseForEdit: Course | null = null;
+
+  // Quizzes Modal
+  showQuizzesModal = false;
+  selectedCourseForQuizzes: Course | null = null;
 
   // Toasts
   showSuccessToast = false;
@@ -772,6 +833,21 @@ export class AdminCoursesComponent implements OnInit {
   closeFormModal(): void {
     this.showFormModal = false;
     this.selectedCourseForEdit = null;
+  }
+
+  manageQuizzes(course: Course): void {
+    this.selectedCourseForQuizzes = course;
+    this.showQuizzesModal = true;
+  }
+
+  closeQuizzesModal(): void {
+    this.showQuizzesModal = false;
+    this.selectedCourseForQuizzes = null;
+  }
+
+  onQuizzesUpdated(): void {
+    this.loadCourses();
+    this.loadStats();
   }
 
   handleFormSubmit(formData: Partial<Course>): void {

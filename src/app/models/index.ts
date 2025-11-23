@@ -44,6 +44,7 @@ export interface Course {
   createdAt: Date;
   updatedAt: Date;
   modules: Module[];
+  quizIds?: string[]; // IDs of quizzes associated with this course
   enrollmentCount?: number;
   rating?: number;
 }

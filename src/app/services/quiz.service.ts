@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, of, BehaviorSubject } from "rxjs";
 import { Quiz, Question, Option, Course, QuizResult } from "../models";
+import { CoursesService } from "./courses.service";
 
 @Injectable({
   providedIn: "root",
@@ -12,9 +13,49 @@ export class QuizService {
   private quizzes: Quiz[];
   private quizResults: QuizResult[];
 
-  constructor() {
+  // BehaviorSubjects for real-time updates
+  private quizzesSubject = new BehaviorSubject<Quiz[]>([]);
+  private resultsSubject = new BehaviorSubject<QuizResult[]>([]);
+  private statsSubject = new BehaviorSubject<{
+    totalQuizzes: number;
+    publishedQuizzes: number;
+    unpublishedQuizzes: number;
+    totalQuestions: number;
+    averagePassingScore: number;
+  }>({
+    totalQuizzes: 0,
+    publishedQuizzes: 0,
+    unpublishedQuizzes: 0,
+    totalQuestions: 0,
+    averagePassingScore: 0,
+  });
+
+  constructor(private coursesService: CoursesService) {
     this.quizzes = this.loadQuizzesFromStorage();
     this.quizResults = this.loadResultsFromStorage();
+
+    // Initialize subjects with loaded data
+    this.quizzesSubject.next(this.quizzes);
+    this.resultsSubject.next(this.quizResults);
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalQuizzes: this.quizzes.length,
+      publishedQuizzes: this.quizzes.filter((q) => q.isPublished).length,
+      unpublishedQuizzes: this.quizzes.filter((q) => !q.isPublished).length,
+      totalQuestions: this.quizzes.reduce(
+        (sum, q) => sum + q.questions.length,
+        0,
+      ),
+      averagePassingScore:
+        this.quizzes.length > 0
+          ? this.quizzes.reduce((sum, q) => sum + q.passingScore, 0) /
+            this.quizzes.length
+          : 0,
+    };
+    this.statsSubject.next(stats);
   }
 
   private getDefaultQuizzes(): Quiz[] {
@@ -552,7 +593,7 @@ export class QuizService {
   }
 
   getQuizzes(): Observable<Quiz[]> {
-    return of(this.quizzes);
+    return this.quizzesSubject.asObservable();
   }
 
   getQuizById(id: string): Observable<Quiz | undefined> {
@@ -588,28 +629,71 @@ export class QuizService {
     };
     this.quizzes.push(newQuiz);
     this.saveQuizzesToStorage();
+
+    // Emit updated quizzes to all subscribers
+    this.quizzesSubject.next([...this.quizzes]);
+    this.updateStatsSubject();
+
+    if (newQuiz.courseId) {
+      this.coursesService
+        .addQuizToCourse(newQuiz.courseId, newQuiz.id)
+        .subscribe();
+    }
+
     return of(newQuiz);
   }
 
   updateQuiz(id: string, updates: Partial<Quiz>): Observable<Quiz | undefined> {
     const quizIndex = this.quizzes.findIndex((quiz) => quiz.id === id);
     if (quizIndex > -1) {
-      this.quizzes[quizIndex] = {
-        ...this.quizzes[quizIndex],
+      const oldQuiz = this.quizzes[quizIndex];
+      const newQuiz = {
+        ...oldQuiz,
         ...updates,
         updatedAt: new Date(),
       };
+
+      // Handle course linkage changes
+      if (
+        updates.courseId !== undefined &&
+        updates.courseId !== oldQuiz.courseId
+      ) {
+        if (oldQuiz.courseId) {
+          this.coursesService
+            .removeQuizFromCourse(oldQuiz.courseId, id)
+            .subscribe();
+        }
+        if (updates.courseId) {
+          this.coursesService.addQuizToCourse(updates.courseId, id).subscribe();
+        }
+      }
+
+      this.quizzes[quizIndex] = newQuiz;
       this.saveQuizzesToStorage();
-      return of(this.quizzes[quizIndex]);
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
+
+      return of(newQuiz);
     }
     return of(undefined);
   }
 
   deleteQuiz(id: string): Observable<boolean> {
+    const quiz = this.quizzes.find((q) => q.id === id);
     const initialLength = this.quizzes.length;
     this.quizzes = this.quizzes.filter((quiz) => quiz.id !== id);
     if (this.quizzes.length < initialLength) {
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
+
+      if (quiz?.courseId) {
+        this.coursesService.removeQuizFromCourse(quiz.courseId, id).subscribe();
+      }
     }
     return of(this.quizzes.length < initialLength);
   }
@@ -639,6 +723,10 @@ export class QuizService {
     if (quiz) {
       quiz.questions.push(newQuestion);
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
     }
     return of(newQuestion);
   }
@@ -681,6 +769,10 @@ export class QuizService {
       });
       if (quiz.questions.length < initialLength) {
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+        this.updateStatsSubject();
       }
       return of(quiz.questions.length < initialLength);
     }
@@ -703,6 +795,10 @@ export class QuizService {
           ...updates,
         };
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+
         return of(quiz.questions[questionIndex]);
       }
     }
@@ -729,6 +825,10 @@ export class QuizService {
       });
       quiz.questions = newOrder;
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+
       return of(true);
     }
     return of(false);
@@ -754,6 +854,10 @@ export class QuizService {
           q.order = i + 1;
         });
         this.saveQuizzesToStorage();
+
+        // Emit updated quizzes to all subscribers
+        this.quizzesSubject.next([...this.quizzes]);
+
         return of(true);
       }
     }
@@ -767,26 +871,7 @@ export class QuizService {
     totalQuestions: number;
     averagePassingScore: number;
   }> {
-    const totalQuizzes = this.quizzes.length;
-    const publishedQuizzes = this.quizzes.filter((q) => q.isPublished).length;
-    const unpublishedQuizzes = totalQuizzes - publishedQuizzes;
-    const totalQuestions = this.quizzes.reduce(
-      (sum, q) => sum + q.questions.length,
-      0,
-    );
-    const averagePassingScore =
-      this.quizzes.length > 0
-        ? this.quizzes.reduce((sum, q) => sum + q.passingScore, 0) /
-          this.quizzes.length
-        : 0;
-
-    return of({
-      totalQuizzes,
-      publishedQuizzes,
-      unpublishedQuizzes,
-      totalQuestions,
-      averagePassingScore,
-    });
+    return this.statsSubject.asObservable();
   }
 
   getQuizResults(quizId: string): Observable<QuizResult[]> {
@@ -848,6 +933,11 @@ export class QuizService {
     }
 
     this.saveQuizzesToStorage();
+
+    // Emit updated quizzes to all subscribers
+    this.quizzesSubject.next([...this.quizzes]);
+    this.updateStatsSubject();
+
     return of(newQuestion);
   }
 
@@ -864,6 +954,10 @@ export class QuizService {
 
     if (deleted) {
       this.saveQuizzesToStorage();
+
+      // Emit updated quizzes to all subscribers
+      this.quizzesSubject.next([...this.quizzes]);
+      this.updateStatsSubject();
     }
 
     return of(deleted);
