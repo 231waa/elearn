@@ -3,7 +3,8 @@ import { CommonModule } from "@angular/common";
 import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { QuizService } from "../../services/quiz.service";
-import { Quiz } from "../../models";
+import { CoursesService } from "../../services/courses.service";
+import { Quiz, Course } from "../../models";
 import { QuizFormModalComponent } from "../../components/quiz-form-modal.component";
 import { QuizResultsModalComponent } from "../../components/quiz-results-modal.component";
 import { QuestionListModalComponent } from "../../components/question-list-modal.component";
@@ -388,6 +389,7 @@ import { QuestionListModalComponent } from "../../components/question-list-modal
 export class AdminQuizzesComponent implements OnInit {
   quizzes: Quiz[] = [];
   filteredQuizzes: Quiz[] = [];
+  courses: Course[] = [];
   stats = {
     totalQuizzes: 0,
     publishedQuizzes: 0,
@@ -399,6 +401,7 @@ export class AdminQuizzesComponent implements OnInit {
   searchQuery: string = "";
   selectedStatus: string = "";
   questionFilter: string = "";
+  selectedCourse: string = "";
 
   // Form Modal
   showFormModal = false;
@@ -418,11 +421,21 @@ export class AdminQuizzesComponent implements OnInit {
   successMessage = "";
   errorMessage = "";
 
-  constructor(private quizService: QuizService) {}
+  constructor(
+    private quizService: QuizService,
+    private coursesService: CoursesService,
+  ) {}
 
   ngOnInit(): void {
     this.loadQuizzes();
+    this.loadCourses();
     this.loadStats();
+  }
+
+  loadCourses(): void {
+    this.coursesService.getCourses().subscribe((courses) => {
+      this.courses = courses;
+    });
   }
 
   loadQuizzes(): void {
@@ -468,6 +481,10 @@ export class AdminQuizzesComponent implements OnInit {
       }
     }
 
+    if (this.selectedCourse) {
+      results = results.filter((quiz) => quiz.courseId === this.selectedCourse);
+    }
+
     this.filteredQuizzes = results;
   }
 
@@ -475,7 +492,14 @@ export class AdminQuizzesComponent implements OnInit {
     this.searchQuery = "";
     this.selectedStatus = "";
     this.questionFilter = "";
+    this.selectedCourse = "";
     this.applyFilters();
+  }
+
+  getCourseName(courseId?: string): string {
+    if (!courseId) return "Unassigned";
+    const course = this.courses.find((c) => c.id === courseId);
+    return course ? course.title : "Unknown Course";
   }
 
   openAddQuizDialog(): void {
