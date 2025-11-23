@@ -184,7 +184,7 @@ import { Course, Category } from "../../models";
                     <span
                       class="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full"
                     >
-                      {{ course.category.name }}
+                      {{ course.category?.name || "Uncategorized" }}
                     </span>
                     <span
                       [ngClass]="{
@@ -364,7 +364,7 @@ export class CoursesComponent implements OnInit {
 
     if (this.selectedCategory) {
       results = results.filter(
-        (course) => course.category.id === this.selectedCategory,
+        (course) => course.category?.id === this.selectedCategory,
       );
     }
 

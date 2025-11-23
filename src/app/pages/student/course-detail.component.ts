@@ -126,7 +126,7 @@ import { Course, Quiz } from "../../models";
                       {{ course.title }}
                     </h1>
                     <p class="text-lg text-gray-600">
-                      {{ course.category.name }}
+                      {{ course.category?.name || "Uncategorized" }}
                     </p>
                   </div>
                 </div>
