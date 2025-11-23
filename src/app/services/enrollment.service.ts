@@ -243,47 +243,64 @@ export class EnrollmentService {
     progress: number,
     lessonId?: string,
   ): Observable<Enrollment | undefined> {
-    const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
-    if (!enrollment) {
-      return of(undefined);
-    }
-
-    enrollment.progress = progress;
-
-    if (lessonId) {
-      const lessonProgress = enrollment.lessonProgress.find(
-        (l) => l.lessonId === lessonId,
-      );
-      if (lessonProgress) {
-        lessonProgress.isCompleted = true;
-        lessonProgress.completedAt = new Date();
-      } else {
-        enrollment.lessonProgress.push({
-          lessonId,
-          isCompleted: true,
-          completedAt: new Date(),
-        });
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      if (!enrollment) {
+        observer.next(undefined);
+        observer.complete();
+        return;
       }
-    }
 
-    if (progress >= 100) {
-      enrollment.status = "completed";
-      enrollment.completedAt = new Date();
-    }
+      enrollment.progress = progress;
 
-    return of(enrollment);
+      if (lessonId) {
+        const lessonProgress = enrollment.lessonProgress.find(
+          (l) => l.lessonId === lessonId,
+        );
+        if (lessonProgress) {
+          lessonProgress.isCompleted = true;
+          lessonProgress.completedAt = new Date();
+        } else {
+          enrollment.lessonProgress.push({
+            lessonId,
+            isCompleted: true,
+            completedAt: new Date(),
+          });
+        }
+      }
+
+      if (progress >= 100) {
+        enrollment.status = "completed";
+        enrollment.completedAt = new Date();
+      }
+
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(enrollment.userId);
+
+      observer.next(enrollment);
+      observer.complete();
+    });
   }
 
   completeEnrollment(enrollmentId: string): Observable<Enrollment | undefined> {
-    const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
-    if (!enrollment) {
-      return of(undefined);
-    }
+    return new Observable((observer) => {
+      const enrollment = this.enrollments.find((e) => e.id === enrollmentId);
+      if (!enrollment) {
+        observer.next(undefined);
+        observer.complete();
+        return;
+      }
 
-    enrollment.progress = 100;
-    enrollment.status = "completed";
-    enrollment.completedAt = new Date();
-    return of(enrollment);
+      enrollment.progress = 100;
+      enrollment.status = "completed";
+      enrollment.completedAt = new Date();
+
+      this.enrollmentsSubject.next([...this.enrollments]);
+      this.updateEnrollmentStats(enrollment.userId);
+
+      observer.next(enrollment);
+      observer.complete();
+    });
   }
 
   getEnrollmentStats(userId: string): Observable<{
