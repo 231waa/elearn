@@ -58,6 +58,62 @@ import { Enrollment, Course } from "../../models";
           </div>
         </div>
 
+        <!-- Notifications Section -->
+        <div class="mt-12" *ngIf="notifications.length > 0">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            Recent Notifications 🔔
+          </h2>
+          <div class="space-y-4">
+            <div
+              *ngFor="let notification of notifications"
+              class="bg-white rounded-lg shadow-sm p-6 border-l-4"
+              [ngClass]="{
+                'border-green-500': notification.type === 'completion',
+                'border-blue-500': notification.type === 'announcement',
+                'border-purple-500': notification.type === 'badge',
+              }"
+            >
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-bold text-gray-900">
+                    {{ notification.icon }} {{ notification.title }}
+                  </h3>
+                  <p class="text-gray-600 mt-1">{{ notification.message }}</p>
+                  <p class="text-sm text-gray-400 mt-2">
+                    {{ notification.createdAt | date: 'short' }}
+                  </p>
+                </div>
+                <button
+                  (click)="dismissNotification(notification.id)"
+                  class="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges Section -->
+        <div class="mt-12" *ngIf="badges.length > 0">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            Your Achievements 🏆
+          </h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div
+              *ngFor="let badge of badges"
+              class="bg-white rounded-lg shadow-sm p-4 text-center border border-yellow-200 hover:shadow-md transition-shadow"
+            >
+              <div class="text-4xl mb-2">{{ badge.icon }}</div>
+              <p class="font-bold text-sm text-gray-900">{{ badge.name }}</p>
+              <p class="text-xs text-gray-600 mt-1">{{ badge.description }}</p>
+              <p class="text-xs text-gray-400 mt-2">
+                {{ badge.awardedAt | date: 'short' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div class="mt-12">
           <h2 class="text-2xl font-bold text-gray-900 mb-6">
             Continue Learning
