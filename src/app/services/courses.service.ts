@@ -257,6 +257,29 @@ export class CoursesService {
 
   constructor() {
     this.courses = this.loadCoursesFromStorage();
+
+    // Initialize subjects with loaded data
+    this.coursesSubject.next(this.courses);
+    this.categoriesSubject.next(this.categories);
+    this.updateStatsSubject();
+  }
+
+  private updateStatsSubject(): void {
+    const stats = {
+      totalCourses: this.courses.length,
+      publishedCourses: this.courses.filter((c) => c.isPublished).length,
+      unpublishedCourses: this.courses.filter((c) => !c.isPublished).length,
+      totalEnrollments: this.courses.reduce(
+        (sum, c) => sum + (c.enrollmentCount || 0),
+        0,
+      ),
+      averageRating:
+        this.courses.length > 0
+          ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) /
+            this.courses.length
+          : 0,
+    };
+    this.statsSubject.next(stats);
   }
 
   private loadCoursesFromStorage(): Course[] {
